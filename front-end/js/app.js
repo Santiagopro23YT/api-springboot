@@ -1,14 +1,8 @@
-// Cliente HTTP para la API REST de Spring Boot.
-// Centraliza las peticiones GET, POST, PUT, PATCH y DELETE hacia el backend.
-
-// Modulo 1: Configuracion de la API y mensajes de error HTTP
-
-// Direccion del backend, tiempo de espera y recursos permitidos
+// - Modulo 1: configuracion de la API
 const API_URL = "http://localhost:8080/api";
 const TIMEOUT_MS = 8000;
 const RECURSOS = new Set(["programas", "aprendices"]);
 
-// Mensajes por codigo HTTP cuando el servidor no envia uno
 const MENSAJES_HTTP = {
     400: "La solicitud contiene datos inválidos.",
     404: "No se encontró el recurso o registro solicitado.",
@@ -18,9 +12,7 @@ const MENSAJES_HTTP = {
     503: "El servidor no está disponible en este momento.",
 };
 
-// Modulo 2: Validacion de datos y funcion fetch
-
-// Construye una ruta valida para el recurso y el id
+// - Modulo 2: peticiones fetch
 function construirRuta(recurso, id = null) {
     if (!RECURSOS.has(recurso)) return null;
     if (id === null) return `/${recurso}`;
@@ -28,12 +20,10 @@ function construirRuta(recurso, id = null) {
     return idLimpio ? `/${recurso}/${encodeURIComponent(idLimpio)}` : null;
 }
 
-// Verifica que los datos enviados sean un objeto
 function esObjetoValido(datos) {
     return typeof datos === "object" && datos !== null && !Array.isArray(datos);
 }
 
-// Ejecuta una peticion HTTP con tiempo limite y devuelve ok, status, data y descripcion
 async function peticion(ruta, opciones = {}, mensajeExito = "Solicitud completada.") {
     const controlador = new AbortController();
     const temporizador = setTimeout(() => controlador.abort(), TIMEOUT_MS);
@@ -81,9 +71,7 @@ async function peticion(ruta, opciones = {}, mensajeExito = "Solicitud completad
     }
 }
 
-// Modulo 3: Metodos CRUD y busqueda
-
-// GET: consulta todos los registros de un recurso
+// - Modulo 3: metodos CRUD y busqueda
 export async function obtenerTodos(recurso) {
     const ruta = construirRuta(recurso);
     if (!ruta) {
@@ -98,7 +86,6 @@ export async function obtenerTodos(recurso) {
     return res;
 }
 
-// POST: crea un registro
 export function crearRegistro(recurso, datos) {
     const ruta = construirRuta(recurso);
     if (!ruta || !esObjetoValido(datos)) {
@@ -112,7 +99,6 @@ export function crearRegistro(recurso, datos) {
     );
 }
 
-// PUT: actualiza un registro completo
 export function actualizarRegistro(recurso, id, datos) {
     const ruta = construirRuta(recurso, id);
     if (!ruta || !esObjetoValido(datos)) {
@@ -126,7 +112,6 @@ export function actualizarRegistro(recurso, id, datos) {
     );
 }
 
-// PATCH: actualiza parte de un registro
 export function parchearRegistro(recurso, id, datosParciales) {
     const ruta = construirRuta(recurso, id);
     if (!ruta || !esObjetoValido(datosParciales)) {
@@ -140,7 +125,6 @@ export function parchearRegistro(recurso, id, datosParciales) {
     );
 }
 
-// DELETE: elimina un registro
 export function eliminarRegistro(recurso, id) {
     const ruta = construirRuta(recurso, id);
     if (!ruta) {
@@ -154,7 +138,6 @@ export function eliminarRegistro(recurso, id) {
     );
 }
 
-// GET /aprendices/buscar: busca por nombre, apellido o documento
 export async function buscarAprendices(texto) {
     const consulta = String(texto ?? "").trim();
     const res = await peticion(`/aprendices/buscar?texto=${encodeURIComponent(consulta)}`);
@@ -165,7 +148,6 @@ export async function buscarAprendices(texto) {
     return res;
 }
 
-// Carga programas y aprendices al mismo tiempo para el panel de inicio
 export async function consultarResumenInicial() {
     const lista = await Promise.all([...RECURSOS].map(async (r) => [r, await obtenerTodos(r)]));
     const colecciones = {};
