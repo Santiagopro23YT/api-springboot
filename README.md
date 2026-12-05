@@ -40,6 +40,19 @@ Respuestas: `200` (consulta, actualización o eliminación), `201` (creación), 
 
    Abre `http://localhost:5500` para listar, crear, editar, cambiar el estado, buscar y eliminar programas y aprendices. La búsqueda de aprendices consulta `GET /api/aprendices/buscar` sin distinguir mayúsculas ni tildes.
 
+## Evidencias de funcionamiento
+
+| # | Evidencia | Captura |
+|---|---|---|
+| 1 | Contenedor de PostgreSQL activo (`docker compose ps`) | [01-postgresql-docker.png](docs/evidencias/01-postgresql-docker.png) |
+| 2 | Respuesta de `GET /health` | [02-health.png](docs/evidencias/02-health.png) |
+| 3 | Formulario de creación de un aprendiz en el cliente web | [03-crear-aprendiz-formulario.png](docs/evidencias/03-crear-aprendiz-formulario.png) |
+| 4 | Aprendiz creado (`201`) | [04-aprendiz-creado.png](docs/evidencias/04-aprendiz-creado.png) |
+| 5 | Edición del aprendiz (ciudad) | [05-editar-aprendiz.png](docs/evidencias/05-editar-aprendiz.png) |
+| 6 | Aprendiz actualizado (`200`) | [06-aprendiz-actualizado.png](docs/evidencias/06-aprendiz-actualizado.png) |
+| 7 | Búsqueda sin tildes con `GET /api/aprendices/buscar` | [07-busqueda-aprendiz.png](docs/evidencias/07-busqueda-aprendiz.png) |
+| 8 | Registros reflejados en PostgreSQL (`psql`) | [08-registros-postgresql.png](docs/evidencias/08-registros-postgresql.png) |
+
 ## Documentación
 
 - [Guía de colaboración](CONTRIBUTING.md) · [Convenciones de commits](docs/COMMITS.md) · [Historial de cambios](CHANGELOG.md)
