@@ -21,13 +21,20 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
 
 	boolean existsByCorreoIgnoreCaseAndIdNot(String correo, Long id);
 
-	@Query("""
-			SELECT a FROM Aprendiz a
-			WHERE LOWER(a.nombres) LIKE LOWER(CONCAT('%', :texto, '%'))
-			   OR LOWER(a.apellidos) LIKE LOWER(CONCAT('%', :texto, '%'))
-			   OR LOWER(CONCAT(a.nombres, ' ', a.apellidos)) LIKE LOWER(CONCAT('%', :texto, '%'))
-			   OR a.documento LIKE CONCAT('%', :texto, '%')
+	/**
+	 * Busca por nombre, apellido, nombre completo o documento sin distinguir
+	 * mayúsculas ni tildes (SQL nativo de PostgreSQL con TRANSLATE).
+	 */
+	@Query(value = """
+			SELECT * FROM aprendices a
+			WHERE TRANSLATE(LOWER(a.nombres), 'áéíóúüñ', 'aeiouun')
+			      LIKE '%' || TRANSLATE(LOWER(:texto), 'áéíóúüñ', 'aeiouun') || '%'
+			   OR TRANSLATE(LOWER(a.apellidos), 'áéíóúüñ', 'aeiouun')
+			      LIKE '%' || TRANSLATE(LOWER(:texto), 'áéíóúüñ', 'aeiouun') || '%'
+			   OR TRANSLATE(LOWER(a.nombres || ' ' || a.apellidos), 'áéíóúüñ', 'aeiouun')
+			      LIKE '%' || TRANSLATE(LOWER(:texto), 'áéíóúüñ', 'aeiouun') || '%'
+			   OR a.documento LIKE '%' || :texto || '%'
 			ORDER BY a.id ASC
-			""")
+			""", nativeQuery = true)
 	List<Aprendiz> buscarPorTexto(@Param("texto") String texto);
 }
