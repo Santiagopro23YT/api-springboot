@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
-// Pruebas del repositorio de programas sobre PostgreSQL
+// - Modulo pruebas: repositorio de programas
 @SpringBootTest
 @Transactional
 class ProgramaRepositoryTest {
@@ -19,7 +19,6 @@ class ProgramaRepositoryTest {
 	@Autowired
 	private ProgramaRepository programaRepository;
 
-	// Verifica que guarda, normaliza el codigo y lista ordenado por id
 	@Test
 	void guardarYListarOrdenadoPorId() {
 		Programa primero = crearPrograma("Análisis y Desarrollo de Software", "adso-901", "Tecnólogo", 27);
@@ -36,7 +35,6 @@ class ProgramaRepositoryTest {
 		assertTrue(idxPrimero >= 0 && idxSegundo > idxPrimero);
 	}
 
-	// Verifica la consulta de codigo unico excluyendo el registro actual
 	@Test
 	void validarExistenciaPorCodigoExcluyendoIdActual() {
 		Programa guardado = programaRepository.saveAndFlush(
@@ -48,7 +46,6 @@ class ProgramaRepositoryTest {
 		assertTrue(programaRepository.existsByCodigoIgnoreCaseAndIdNot("WEB-903", guardado.getId() + 999));
 	}
 
-	// Crea un programa de prueba con datos ficticios
 	private static Programa crearPrograma(String nombre, String codigo, String nivel, int duracion) {
 		Programa programa = new Programa();
 		programa.setNombre(nombre);

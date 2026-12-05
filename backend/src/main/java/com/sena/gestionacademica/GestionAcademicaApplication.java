@@ -3,7 +3,7 @@ package com.sena.gestionacademica;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-// Punto de entrada de la aplicacion Spring Boot
+// - Modulo principal: arranque de la aplicacion
 @SpringBootApplication
 public class GestionAcademicaApplication {
 
