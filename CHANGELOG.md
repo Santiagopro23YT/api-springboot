@@ -15,7 +15,7 @@ Registro de los commits del repositorio, agrupados por la integración (Pull Req
 | **RNF2** | Credenciales en `.env` y plantilla `.env.example` | [`91faf61`](https://github.com/Santiagopro23YT/api-springboot/commit/91faf61) |
 | **RNF3** | `.gitignore` para `.env`, `node_modules/`, `target/` e IDE | [`91faf61`](https://github.com/Santiagopro23YT/api-springboot/commit/91faf61) |
 | **RNF4** | Códigos HTTP estándar y mensajes claros en el cliente | [`d025c19`](https://github.com/Santiagopro23YT/api-springboot/commit/d025c19), [`ff8da36`](https://github.com/Santiagopro23YT/api-springboot/commit/ff8da36), [`4ab0c38`](https://github.com/Santiagopro23YT/api-springboot/commit/4ab0c38) |
-| **RNF5** | Documentación y `README.md` con pasos de ejecución | [`6ea4872`](https://github.com/Santiagopro23YT/api-springboot/commit/6ea4872), [`18f0dc5`](https://github.com/Santiagopro23YT/api-springboot/commit/18f0dc5), [`44b2ab2`](https://github.com/Santiagopro23YT/api-springboot/commit/44b2ab2), [`874ff05`](https://github.com/Santiagopro23YT/api-springboot/commit/874ff05), [`c5663c9`](https://github.com/Santiagopro23YT/api-springboot/commit/c5663c9), [`f44df03`](https://github.com/Santiagopro23YT/api-springboot/commit/f44df03), [`2884195`](https://github.com/Santiagopro23YT/api-springboot/commit/2884195) |
+| **RNF5** | Documentación y `README.md` con pasos de ejecución | [`6ea4872`](https://github.com/Santiagopro23YT/api-springboot/commit/6ea4872), [`18f0dc5`](https://github.com/Santiagopro23YT/api-springboot/commit/18f0dc5), [`44b2ab2`](https://github.com/Santiagopro23YT/api-springboot/commit/44b2ab2), [`874ff05`](https://github.com/Santiagopro23YT/api-springboot/commit/874ff05), [`c5663c9`](https://github.com/Santiagopro23YT/api-springboot/commit/c5663c9), [`f44df03`](https://github.com/Santiagopro23YT/api-springboot/commit/f44df03), [`2884195`](https://github.com/Santiagopro23YT/api-springboot/commit/2884195), [`c660f68`](https://github.com/Santiagopro23YT/api-springboot/commit/c660f68), [`f439193`](https://github.com/Santiagopro23YT/api-springboot/commit/f439193), [`e850590`](https://github.com/Santiagopro23YT/api-springboot/commit/e850590), [`4066c25`](https://github.com/Santiagopro23YT/api-springboot/commit/4066c25), [`fd20707`](https://github.com/Santiagopro23YT/api-springboot/commit/fd20707) |
 
 ## [En preparación] — Arquitectura por capas (Spring Boot + PostgreSQL)
 
@@ -58,3 +58,14 @@ Migración del prototipo basado en `json-server` (`actividadJson`) hacia una apl
 ### Historial de cambios ([#13](https://github.com/Santiagopro23YT/api-springboot/pull/13), [#14](https://github.com/Santiagopro23YT/api-springboot/pull/14), [#15](https://github.com/Santiagopro23YT/api-springboot/pull/15))
 
 - [`2884195`](https://github.com/Santiagopro23YT/api-springboot/commit/2884195) docs: listar los commits del repositorio en el historial de cambios — **RNF5**
+
+### Relación de commits con los requerimientos ([#16](https://github.com/Santiagopro23YT/api-springboot/pull/16), [#17](https://github.com/Santiagopro23YT/api-springboot/pull/17), [#18](https://github.com/Santiagopro23YT/api-springboot/pull/18))
+
+- [`c660f68`](https://github.com/Santiagopro23YT/api-springboot/commit/c660f68) docs: relacionar commits con los requerimientos del taller — **RNF5**
+
+### Comentarios en el código y README simplificado ([#19](https://github.com/Santiagopro23YT/api-springboot/pull/19), [#20](https://github.com/Santiagopro23YT/api-springboot/pull/20), [#21](https://github.com/Santiagopro23YT/api-springboot/pull/21))
+
+- [`f439193`](https://github.com/Santiagopro23YT/api-springboot/commit/f439193) docs(backend): agregar comentarios simples por modulos al backend — **RNF5**
+- [`e850590`](https://github.com/Santiagopro23YT/api-springboot/commit/e850590) docs(docker): comentar servicio, credenciales y volumen de postgresql — **RNF5**
+- [`4066c25`](https://github.com/Santiagopro23YT/api-springboot/commit/4066c25) docs(front-end): agregar comentarios simples por modulos al cliente web — **RNF5**
+- [`fd20707`](https://github.com/Santiagopro23YT/api-springboot/commit/fd20707) docs: simplificar el readme del aplicativo — **RNF5**
