@@ -75,5 +75,4 @@ Aplicación web bajo **arquitectura por capas** que migra el ejercicio previo ba
 
 - [Guía de colaboración y flujo de ramas](CONTRIBUTING.md)
 - [Convenciones de commits y autoría](docs/COMMITS.md)
-- [Plan de pruebas y criterios de verificación](docs/TESTING.md)
 - [Historial de cambios](CHANGELOG.md)
