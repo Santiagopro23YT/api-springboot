@@ -12,3 +12,5 @@ Inicio de la migración del trabajo previo basado en `json-server` (`actividadJs
 - **Base Docker y entorno (Paso 1):** Se agregaron `.gitignore`, `.env.example` y `docker-compose.yml` con PostgreSQL 16 y volumen persistente `postgres_data`.
 - **Esqueleto Spring Boot y Health Check (Paso 2):** Se creó `backend/` con Maven Wrapper, conexión JPA a PostgreSQL desde `.env`, configuración CORS y `HealthController` (`GET /health`).
 - **Limpieza de evidencias previas:** Se retiraron las capturas heredadas del prototipo anterior con `json-server` para registrar evidencias propias del nuevo backend con PostgreSQL una vez implementado.
+- **Modelo y repositorios (Paso 3):** Se definieron las entidades `Programa` y `Aprendiz` con validaciones y los repositorios JPA, incluida la búsqueda personalizada con `@Query` por nombre, apellido o documento.
+- **Controladores REST y manejo de errores (Paso 4):** Se expusieron los CRUD de `/api/programas` y `/api/aprendices` (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), el endpoint `GET /api/aprendices/buscar?texto=...` y un manejador global que responde `400`, `404`, `409` y `500` en JSON.
