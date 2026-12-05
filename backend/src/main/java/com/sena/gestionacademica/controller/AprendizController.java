@@ -1,0 +1,154 @@
+package com.sena.gestionacademica.controller;
+
+import com.sena.gestionacademica.exception.ConflictoDatosException;
+import com.sena.gestionacademica.exception.RecursoNoEncontradoException;
+import com.sena.gestionacademica.model.Aprendiz;
+import com.sena.gestionacademica.repository.AprendizRepository;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Valid;
+import jakarta.validation.Validator;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Expone el CRUD REST de aprendices en {@code /api/aprendices} y la búsqueda personalizada.
+ */
+@RestController
+@RequestMapping("/api/aprendices")
+public class AprendizController {
+
+	private final AprendizRepository aprendizRepository;
+	private final Validator validator;
+
+	public AprendizController(AprendizRepository aprendizRepository, Validator validator) {
+		this.aprendizRepository = aprendizRepository;
+		this.validator = validator;
+	}
+
+	@GetMapping
+	public List<Aprendiz> listar() {
+		return aprendizRepository.findAllByOrderByIdAsc();
+	}
+
+	@GetMapping("/buscar")
+	public List<Aprendiz> buscar(@RequestParam(required = false) String texto) {
+		if (texto == null || texto.isBlank()) {
+			return aprendizRepository.findAllByOrderByIdAsc();
+		}
+		return aprendizRepository.buscarPorTexto(texto.trim());
+	}
+
+	@GetMapping("/{id}")
+	public Aprendiz obtener(@PathVariable Long id) {
+		return buscarExistente(id);
+	}
+
+	@PostMapping
+	public ResponseEntity<Aprendiz> crear(@Valid @RequestBody Aprendiz aprendiz) {
+		aprendiz.setId(null);
+		validarDatosUnicos(aprendiz, null);
+		return ResponseEntity.status(HttpStatus.CREATED).body(aprendizRepository.save(aprendiz));
+	}
+
+	@PutMapping("/{id}")
+	public Aprendiz actualizar(@PathVariable Long id, @Valid @RequestBody Aprendiz aprendiz) {
+		buscarExistente(id);
+		aprendiz.setId(id);
+		validarDatosUnicos(aprendiz, id);
+		return aprendizRepository.save(aprendiz);
+	}
+
+	@PatchMapping("/{id}")
+	public Aprendiz actualizarParcial(@PathVariable Long id, @RequestBody Map<String, Object> cambios) {
+		Aprendiz aprendiz = buscarExistente(id);
+		cambios.forEach((campo, valor) -> aplicarCambio(aprendiz, campo, valor));
+		validar(aprendiz);
+		validarDatosUnicos(aprendiz, id);
+		return aprendizRepository.save(aprendiz);
+	}
+
+	@DeleteMapping("/{id}")
+	public Aprendiz eliminar(@PathVariable Long id) {
+		Aprendiz aprendiz = buscarExistente(id);
+		aprendizRepository.delete(aprendiz);
+		return aprendiz;
+	}
+
+	private Aprendiz buscarExistente(Long id) {
+		return aprendizRepository.findById(id)
+				.orElseThrow(() -> new RecursoNoEncontradoException(
+						"No se encontró el aprendiz con id " + id + "."));
+	}
+
+	private void validarDatosUnicos(Aprendiz aprendiz, Long idActual) {
+		String documento = aprendiz.getDocumento() == null ? "" : aprendiz.getDocumento().trim();
+		String correo = aprendiz.getCorreo() == null ? "" : aprendiz.getCorreo().trim();
+
+		boolean documentoDuplicado = idActual == null
+				? aprendizRepository.existsByDocumento(documento)
+				: aprendizRepository.existsByDocumentoAndIdNot(documento, idActual);
+		if (documentoDuplicado) {
+			throw new ConflictoDatosException("Ya existe un aprendiz con este número de documento.");
+		}
+
+		boolean correoDuplicado = idActual == null
+				? aprendizRepository.existsByCorreoIgnoreCase(correo)
+				: aprendizRepository.existsByCorreoIgnoreCaseAndIdNot(correo, idActual);
+		if (correoDuplicado) {
+			throw new ConflictoDatosException("Ya existe un aprendiz con este correo electrónico.");
+		}
+	}
+
+	private void validar(Aprendiz aprendiz) {
+		Set<ConstraintViolation<Aprendiz>> errores = validator.validate(aprendiz);
+		if (!errores.isEmpty()) {
+			throw new ConstraintViolationException(errores);
+		}
+	}
+
+	private static void aplicarCambio(Aprendiz aprendiz, String campo, Object valor) {
+		switch (campo) {
+			case "id" -> { }
+			case "documento" -> aprendiz.setDocumento(texto(valor));
+			case "nombres" -> aprendiz.setNombres(texto(valor));
+			case "apellidos" -> aprendiz.setApellidos(texto(valor));
+			case "correo" -> aprendiz.setCorreo(texto(valor));
+			case "telefono" -> aprendiz.setTelefono(texto(valor));
+			case "fechaNacimiento" -> aprendiz.setFechaNacimiento(fecha(valor));
+			case "ciudad" -> aprendiz.setCiudad(texto(valor));
+			case "estado" -> aprendiz.setEstado(texto(valor));
+			default -> throw new IllegalArgumentException("El campo '" + campo + "' no existe en aprendices.");
+		}
+	}
+
+	private static String texto(Object valor) {
+		return valor == null ? null : String.valueOf(valor);
+	}
+
+	private static LocalDate fecha(Object valor) {
+		if (valor == null || valor.toString().isBlank()) {
+			return null;
+		}
+		try {
+			return LocalDate.parse(valor.toString());
+		} catch (DateTimeParseException ex) {
+			throw new IllegalArgumentException("La fecha de nacimiento debe tener el formato AAAA-MM-DD.");
+		}
+	}
+}
