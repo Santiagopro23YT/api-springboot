@@ -10,7 +10,7 @@
 <body>
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
     <div class="app-shell">
-        <!-- Menu lateral -->
+        <!-- - Modulo: menu lateral -->
         <aside id="sidebar" class="sidebar" aria-label="Menú lateral">
             <a href="#inicio" class="brand" data-section="inicio">
                 <img src="./img/logo_sena.png" alt="Logo SENA" width="44" height="44" />
@@ -36,7 +36,7 @@
         <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
 
         <div class="workspace">
-            <!-- Barra superior -->
+            <!-- - Modulo: barra superior -->
             <header class="topbar">
                 <button type="button" id="btn-toggle-menu" class="btn-icon-square" aria-label="Alternar menú lateral" title="Alternar menú lateral" aria-controls="sidebar" aria-expanded="true">
                     <span class="icon" style="--icon-url: url('../icons/menu.png')" aria-hidden="true"></span>
@@ -56,7 +56,7 @@
                     </button>
                 </div>
 
-                <!-- Vista de inicio -->
+                <!-- - Modulo: vista de inicio -->
                 <section id="dashboard-view">
                     <div class="welcome-card">
                         <div>
@@ -68,7 +68,7 @@
                     <div id="dashboard-grid" class="dashboard-grid"></div>
                 </section>
 
-                <!-- Vista del modulo activo: buscador y tabla -->
+                <!-- - Modulo: vista de modulo -->
                 <section id="crud-view" class="hidden">
                     <header class="app-header">
                         <div>
@@ -125,7 +125,7 @@
         </div>
     </div>
 
-    <!-- Formulario para crear o editar -->
+    <!-- - Modulo: formulario -->
     <div id="modal-backdrop" class="modal-backdrop hidden" aria-hidden="true">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div class="modal-header">
@@ -147,7 +147,7 @@
         </div>
     </div>
 
-    <!-- Dialogo de confirmacion -->
+    <!-- - Modulo: confirmacion -->
     <div id="confirm-backdrop" class="modal-backdrop modal-backdrop-confirm hidden" aria-hidden="true">
         <div class="modal modal-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
             <div class="modal-header">
@@ -169,10 +169,9 @@
         </div>
     </div>
 
-    <!-- Notificaciones emergentes -->
+    <!-- - Modulo: notificaciones -->
     <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- Script principal de la interfaz -->
     <script type="module" src="./js/ui.js"></script>
 </body>
 </html>

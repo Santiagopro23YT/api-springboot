@@ -15,17 +15,15 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
-// Modulo model: entidad Aprendiz mapeada a la tabla aprendices
+// - Modulo model: aprendiz
 @Entity
 @Table(name = "aprendices")
 public class Aprendiz {
 
-	// Identificador autogenerado
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	// Documento, nombres y apellidos con sus validaciones
 	@NotBlank(message = "El documento es obligatorio.")
 	@Pattern(
 			regexp = "^(?!0+$)\\d{5,12}$",
@@ -44,7 +42,6 @@ public class Aprendiz {
 	@Column(nullable = false, length = 60)
 	private String apellidos;
 
-	// Datos de contacto: correo unico y telefono opcional
 	@NotBlank(message = "El correo electrónico es obligatorio.")
 	@Email(message = "El formato del correo electrónico no es válido.")
 	@Size(max = 120, message = "El correo no puede superar los 120 caracteres.")
@@ -58,7 +55,6 @@ public class Aprendiz {
 	@Column(length = 20)
 	private String telefono;
 
-	// Fecha de nacimiento, ciudad y estado (Activo por defecto)
 	@Past(message = "La fecha de nacimiento debe ser anterior a la fecha actual.")
 	@Column(name = "fecha_nacimiento")
 	private LocalDate fechaNacimiento;
@@ -74,7 +70,6 @@ public class Aprendiz {
 	@Column(nullable = false, length = 20)
 	private String estado = "Activo";
 
-	// Limpia espacios y normaliza correo y estado antes de guardar
 	@PrePersist
 	@PreUpdate
 	void normalizarDatos() {
@@ -91,12 +86,10 @@ public class Aprendiz {
 		}
 	}
 
-	// Convierte los textos vacios en null
 	private static String limpiarOpcional(String valor) {
 		return (valor == null || valor.isBlank()) ? null : valor.trim();
 	}
 
-	// Getters y setters
 	public Long getId() {
 		return id;
 	}

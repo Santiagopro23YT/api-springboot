@@ -6,13 +6,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-// Modulo repository: acceso a la tabla aprendices con Spring Data JPA
+// - Modulo repository: aprendices
 public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
 
-	// Lista los aprendices ordenados por id
 	List<Aprendiz> findAllByOrderByIdAsc();
 
-	// Consultas para validar que documento y correo sean unicos
 	boolean existsByDocumento(String documento);
 
 	boolean existsByDocumentoAndIdNot(String documento, Long id);
@@ -21,9 +19,6 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
 
 	boolean existsByCorreoIgnoreCaseAndIdNot(String correo, Long id);
 
-	// Consulta personalizada con @Query (RF4): busca por nombre, apellido,
-	// nombre completo o documento sin distinguir mayusculas ni tildes
-	// usando SQL nativo de PostgreSQL
 	@Query(value = """
 			SELECT * FROM aprendices a
 			WHERE TRANSLATE(LOWER(a.nombres), 'áéíóúüñ', 'aeiouun')

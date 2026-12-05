@@ -23,8 +23,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-// Pruebas del controlador de programas con MockMvc sobre PostgreSQL
-// Cada prueba se deshace al terminar gracias a @Transactional
+// - Modulo pruebas: controlador de programas
 @SpringBootTest
 @Transactional
 class ProgramaControllerTest {
@@ -37,13 +36,11 @@ class ProgramaControllerTest {
 
 	private MockMvc mockMvc;
 
-	// Prepara MockMvc antes de cada prueba
 	@BeforeEach
 	void configurarMockMvc() {
 		mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 	}
 
-	// Flujo completo: crear, listar, consultar, actualizar, cambiar estado y eliminar
 	@Test
 	void crearListarActualizarParchearYEliminarPrograma() throws Exception {
 		String nuevoJson = """
@@ -109,7 +106,6 @@ class ProgramaControllerTest {
 				.andExpect(jsonPath("$[*].codigo", not(hasItem("ADSO-701"))));
 	}
 
-	// Errores: 409 por codigo duplicado, 400 por datos invalidos y 404 por id inexistente
 	@Test
 	void rechazarCodigoDuplicadoYDatosInvalidosYNoEncontrado() throws Exception {
 		Programa existente = new Programa();

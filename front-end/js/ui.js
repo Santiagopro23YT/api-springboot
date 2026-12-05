@@ -1,6 +1,4 @@
-// Capa de interfaz: panel, tabla, formulario, notificaciones y navegacion.
-// Usa las funciones de app.js para comunicarse con el backend.
-
+// - Modulo 1: configuracion y estado
 import {
     obtenerTodos,
     crearRegistro,
@@ -11,15 +9,11 @@ import {
     consultarResumenInicial,
 } from "./app.js";
 
-// Modulo 1: Configuracion de modulos y estado de la interfaz
-
-// Tiempos de las notificaciones y espera del buscador en milisegundos
 const TOAST_SUCCESS_MS = 2000;
 const TOAST_ERROR_MS = 5000;
 const TOAST_LEAVE_MS = 200;
 const SEARCH_DEBOUNCE_MS = 300;
 
-// Estado actual de la interfaz
 const state = {
     activeSection: "inicio",
     records: {
@@ -37,7 +31,6 @@ const state = {
     busy: false,
 };
 
-// Referencias a los elementos de la pagina
 const els = {
     sidebar: document.getElementById("sidebar"),
     sidebarBackdrop: document.getElementById("sidebar-backdrop"),
@@ -91,7 +84,6 @@ const els = {
     toastContainer: document.getElementById("toast-container"),
 };
 
-// Expresiones regulares para validar los campos
 const PATTERNS = {
     codigo: {
         regex: /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/,
@@ -115,7 +107,6 @@ const PATTERNS = {
     },
 };
 
-// Configuracion de cada modulo: columnas, campos y mensajes
 const MODULES = {
     programas: {
         key: "programas",
@@ -268,13 +259,10 @@ const MODULES = {
     },
 };
 
-// Modulo 2: Notificaciones emergentes
-
-// Cola de notificaciones y notificacion visible
+// - Modulo 2: notificaciones
 const toastQueue = [];
 let activeToast = null;
 
-// Crea el elemento HTML de una notificacion
 function buildToastElement(item) {
     const isError = item.type === "error";
     const toast = document.createElement("div");
@@ -334,7 +322,6 @@ function buildToastElement(item) {
     return { toast, closeBtn };
 }
 
-// Cierra la notificacion visible
 function dismissCurrentToast() {
     if (!activeToast || activeToast.closing) return;
     const current = activeToast;
@@ -353,7 +340,6 @@ function dismissCurrentToast() {
     }, TOAST_LEAVE_MS);
 }
 
-// Muestra la siguiente notificacion de la cola
 function processNextToast() {
     if (activeToast || toastQueue.length === 0) return;
 
@@ -381,7 +367,6 @@ function processNextToast() {
     closeBtn.addEventListener("click", () => dismissCurrentToast());
 }
 
-// Quita de la cola las notificaciones de una seccion
 function clearSectionPendingToasts(nextSection) {
     for (let i = toastQueue.length - 1; i >= 0; i -= 1) {
         if (toastQueue[i].type === "success" && toastQueue[i].section !== nextSection) {
@@ -393,7 +378,6 @@ function clearSectionPendingToasts(nextSection) {
     }
 }
 
-// Agrega una notificacion a la cola, los errores van primero
 function showToast(type, code, title, description = "", section = state.activeSection) {
     const cleanType = type === "error" ? "error" : "success";
     const cleanTitle = String(title ?? "").trim();
@@ -429,9 +413,7 @@ function showToast(type, code, title, description = "", section = state.activeSe
     processNextToast();
 }
 
-// Modulo 3: Utilidades y dibujo del panel, la tabla y el formulario
-
-// Escapa texto para insertarlo de forma segura en el HTML
+// - Modulo 3: panel, tabla y formulario
 function escapeHtml(value) {
     if (value === null || value === undefined) return "";
     return String(value)
@@ -442,17 +424,14 @@ function escapeHtml(value) {
         .replace(/'/g, "&#39;");
 }
 
-// Devuelve el id de un registro
 function getRecordId(item) {
     return item.id ?? item._id;
 }
 
-// Ajusta la terminacion de una palabra segun el genero del modulo
 function inflect(mod, stem) {
     return `${stem}${mod.article === "la" ? "a" : "o"}`;
 }
 
-// Pasa el texto a minusculas y sin tildes para comparar
 function normalizeSearchText(value) {
     return String(value ?? "")
         .normalize("NFD")
@@ -461,12 +440,10 @@ function normalizeSearchText(value) {
         .trim();
 }
 
-// Une nombres y apellidos
 function getFullName(item) {
     return `${item?.nombres || ""} ${item?.apellidos || ""}`.trim();
 }
 
-// Da formato al valor de una celda de la tabla
 function formatCellValue(col, item) {
     const key = col.key;
     if (key === "nombreCompleto") {
@@ -483,7 +460,6 @@ function formatCellValue(col, item) {
     return String(val);
 }
 
-// Texto corto que identifica un registro
 function getRecordSummary(mod, item) {
     if (!item) return "";
     if (mod.key === "programas") return `${item.codigo || ""} — ${item.nombre || ""}`.replace(/^ — | — $/g, "");
@@ -491,7 +467,6 @@ function getRecordSummary(mod, item) {
     return "";
 }
 
-// Texto de un registro usado por el filtro local
 function getSearchableText(mod, item) {
     const parts = mod.columns.map((col) => formatCellValue(col, item));
     for (const field of mod.fields) {
@@ -502,7 +477,6 @@ function getSearchableText(mod, item) {
     return normalizeSearchText(parts.join(" "));
 }
 
-// Dibuja las tarjetas del panel de inicio
 function renderDashboard() {
     els.dashboardGrid.innerHTML = Object.values(MODULES)
         .map((mod) => {
@@ -523,7 +497,6 @@ function renderDashboard() {
         .join("");
 }
 
-// Muestra u oculta el mensaje de carga
 function setLoading(isLoading) {
     els.loadingState.classList.toggle("hidden", !isLoading);
     if (isLoading) {
@@ -532,7 +505,6 @@ function setLoading(isLoading) {
     }
 }
 
-// Actualiza el contador de registros
 function updateStatsLabel(filteredCount, totalCount, hasQuery) {
     if (!els.statsBox) return;
     if (hasQuery) {
@@ -543,11 +515,9 @@ function updateStatsLabel(filteredCount, totalCount, hasQuery) {
     els.totalCount = document.getElementById("total-count");
 }
 
-// Control de la busqueda remota de aprendices
 let remoteSearchTimer = null;
 let remoteSearchSeq = 0;
 
-// Busca aprendices en el backend con GET /api/aprendices/buscar
 function applyRemoteSearch(rawQuery) {
     clearTimeout(remoteSearchTimer);
     const seq = ++remoteSearchSeq;
@@ -563,7 +533,6 @@ function applyRemoteSearch(rawQuery) {
     }, SEARCH_DEBOUNCE_MS);
 }
 
-// Filtra la tabla segun el texto del buscador
 function applyFilter() {
     const mod = MODULES[state.activeSection];
     const currentList = state.records[state.activeSection] || [];
@@ -592,12 +561,10 @@ function applyFilter() {
     renderTable();
 }
 
-// Clase CSS segun el estado del registro
 function getStatusBadgeClass(value) {
     return value === "Inactivo" ? "estado-inactivo" : "estado-activo";
 }
 
-// Dibuja la tabla del modulo activo
 function renderTable() {
     const mod = MODULES[state.activeSection];
     if (!mod) return;
@@ -726,7 +693,6 @@ function renderTable() {
         .join("");
 }
 
-// Elementos que pueden recibir el foco dentro de un contenedor
 function getFocusableElements(container) {
     if (!container) return [];
     return [...container.querySelectorAll(
@@ -734,7 +700,6 @@ function getFocusableElements(container) {
     )].filter((el) => el.offsetParent !== null);
 }
 
-// Guarda los valores actuales del formulario
 function captureFormSnapshot() {
     const mod = MODULES[state.activeSection];
     if (!mod) return {};
@@ -746,7 +711,6 @@ function captureFormSnapshot() {
     return snapshot;
 }
 
-// Indica si el formulario tiene cambios sin guardar
 function hasUnsavedChanges() {
     if (els.modalBackdrop.classList.contains("hidden") || !state.initialFormSnapshot) return false;
     const current = captureFormSnapshot();
@@ -755,7 +719,6 @@ function hasUnsavedChanges() {
     );
 }
 
-// Abre el formulario para crear o editar un registro
 function openModal(item = null) {
     const mod = MODULES[state.activeSection];
     if (!mod) return;
@@ -849,7 +812,6 @@ function openModal(item = null) {
     (firstControl || els.btnCloseModal)?.focus();
 }
 
-// Cierra el formulario y limpia su estado
 function closeModal() {
     els.modalBackdrop.classList.add("hidden");
     els.modalBackdrop.setAttribute("aria-hidden", "true");
@@ -864,7 +826,6 @@ function closeModal() {
     state.lastFocusedElement = null;
 }
 
-// Pide confirmacion antes de cerrar si hay cambios
 async function requestCloseModal() {
     if (state.busy) return;
     if (!hasUnsavedChanges()) {
@@ -885,7 +846,6 @@ async function requestCloseModal() {
     }
 }
 
-// Cierra el dialogo de confirmacion con la respuesta elegida
 function closeConfirmDialog(accepted) {
     if (!state.confirmResolver) return;
     const resolve = state.confirmResolver;
@@ -903,7 +863,6 @@ function closeConfirmDialog(accepted) {
     resolve(Boolean(accepted));
 }
 
-// Muestra un dialogo de confirmacion y espera la respuesta
 function showConfirmDialog({
     title,
     message,
@@ -933,9 +892,7 @@ function showConfirmDialog({
     });
 }
 
-// Modulo 4: Validacion del formulario y conexion con app.js
-
-// Limpia espacios y ajusta mayusculas o minusculas
+// - Modulo 4: validacion y guardado
 function normalizeFieldValue(field, rawValue) {
     let val = String(rawValue ?? "").trim();
     if (field.type !== "textarea") {
@@ -946,7 +903,6 @@ function normalizeFieldValue(field, rawValue) {
     return val;
 }
 
-// Opciones validas de una lista desplegable
 function getValidSelectValues(field) {
     if (field.relation) {
         return (state.records[field.relation] || []).map((rel) => String(getRecordId(rel)));
@@ -954,7 +910,6 @@ function getValidSelectValues(field) {
     return field.options || [];
 }
 
-// Muestra u oculta el error de un campo
 function setFieldError(fieldName, message = "") {
     const input = els.form.elements.namedItem(fieldName);
     const errorEl = els.form.querySelector(`[data-error-for="${fieldName}"]`);
@@ -973,7 +928,6 @@ function setFieldError(fieldName, message = "") {
     }
 }
 
-// Valida textos tipo titulo
 function validateTituloText(value) {
     if (!/^[\p{L}\p{M}0-9 .,'()-]+$/u.test(value)) {
         return "Debe usar solo letras, números, espacios o puntuación básica.";
@@ -990,7 +944,6 @@ function validateTituloText(value) {
     return "";
 }
 
-// Valida textos libres
 function validateFreeText(value) {
     if (/[<>]/.test(value)) {
         return "No se permiten los caracteres < o >.";
@@ -1001,7 +954,6 @@ function validateFreeText(value) {
     return "";
 }
 
-// Valida un campo y devuelve el error y el valor limpio
 function validateSingleField(field, rawValue) {
     const value = normalizeFieldValue(field, rawValue);
 
@@ -1108,7 +1060,6 @@ function validateSingleField(field, rawValue) {
     return { error: "", parsed: value };
 }
 
-// Revisa duplicados con los datos ya cargados
 function checkUniqueConstraints(mod, payload, editingId) {
     if (!mod.uniqueFields?.length) return [];
 
@@ -1134,7 +1085,6 @@ function checkUniqueConstraints(mod, payload, editingId) {
     return conflicts;
 }
 
-// Valida todo el formulario y arma los datos a enviar
 function validateForm(mod) {
     const payload = {};
     let firstInvalidInput = null;
@@ -1186,7 +1136,6 @@ function validateForm(mod) {
     return { isValid: !hasErrors, payload };
 }
 
-// Carga los totales del panel de inicio
 async function handleLoadDashboard(notifySuccess = false) {
     const resumen = await consultarResumenInicial();
     state.lastSyncAt = Date.now();
@@ -1211,7 +1160,6 @@ async function handleLoadDashboard(notifySuccess = false) {
     }
 }
 
-// Carga los registros del modulo activo
 async function handleLoadModule(moduleKey, showSuccessToast = false, showLoadingUi = true) {
     const mod = MODULES[moduleKey];
     if (!mod) return;
@@ -1263,7 +1211,6 @@ async function handleLoadModule(moduleKey, showSuccessToast = false, showLoading
     }
 }
 
-// Recarga los datos y revisa duplicados antes de guardar
 async function syncLiveReferencesAndCheckDuplicates(mod, payload, editingId) {
     const keys = [mod.key, ...(mod.deps || [])];
     const responses = await Promise.all(keys.map(async (k) => [k, await obtenerTodos(k)]));
@@ -1312,7 +1259,6 @@ async function syncLiveReferencesAndCheckDuplicates(mod, payload, editingId) {
     return { ok: true };
 }
 
-// Marca en el formulario los errores 400 y 409 que devuelve el backend
 function markServerFieldErrors(mod, res) {
     const detalles = res.data?.detalles;
     if (res.status === 400 && detalles && typeof detalles === "object") {
@@ -1327,7 +1273,6 @@ function markServerFieldErrors(mod, res) {
     }
 }
 
-// Guarda el registro con POST o PUT
 async function handleSaveRecord(event) {
     event.preventDefault();
     if (state.busy) return;
@@ -1389,7 +1334,6 @@ async function handleSaveRecord(event) {
     }
 }
 
-// Cambia el estado del aprendiz con PATCH
 async function handleToggleEstado(id) {
     if (state.busy) return;
     const item = (state.records.aprendices || []).find((a) => String(getRecordId(a)) === String(id));
@@ -1415,19 +1359,16 @@ async function handleToggleEstado(id) {
     }
 }
 
-// Muestra una alerta informativa
 function showFriendlyAlert(title, message) {
     els.friendlyAlertTitle.textContent = title;
     els.friendlyAlertMessage.textContent = message;
     els.friendlyAlert.classList.remove("hidden");
 }
 
-// Oculta la alerta informativa
 function hideFriendlyAlert() {
     els.friendlyAlert.classList.add("hidden");
 }
 
-// Elimina un registro con DELETE despues de confirmar
 async function handleDeleteRecord(id) {
     if (state.busy) return;
     const mod = MODULES[state.activeSection];
@@ -1467,9 +1408,7 @@ async function handleDeleteRecord(id) {
     }
 }
 
-// Modulo 5: Navegacion, menu, teclado y eventos
-
-// Cambia entre el panel de inicio y los modulos
+// - Modulo 5: navegacion y eventos
 function selectSection(sectionKey) {
     state.activeSection = sectionKey;
     els.searchInput.value = "";
@@ -1509,7 +1448,6 @@ function selectSection(sectionKey) {
     handleLoadModule(mod.key, false);
 }
 
-// Recarga la vista al volver a la pestana
 function refreshActiveViewSilently() {
     if (document.hidden || state.busy) return;
     if (!els.modalBackdrop.classList.contains("hidden") || !els.confirmBackdrop.classList.contains("hidden")) {
@@ -1524,7 +1462,6 @@ function refreshActiveViewSilently() {
     }
 }
 
-// Actualiza el atributo aria-expanded del menu
 function updateMenuExpandedState() {
     const isMobile = window.matchMedia("(max-width: 760px)").matches;
     const isExpanded = isMobile
@@ -1533,14 +1470,12 @@ function updateMenuExpandedState() {
     els.btnToggleMenu.setAttribute("aria-expanded", String(isExpanded));
 }
 
-// Cierra el menu en pantallas pequenas
 function closeMobileMenu() {
     document.body.classList.remove("menu-open");
     els.sidebarBackdrop.classList.add("hidden");
     updateMenuExpandedState();
 }
 
-// Abre o cierra el menu lateral
 function toggleMenu() {
     const isMobile = window.matchMedia("(max-width: 760px)").matches;
     if (isMobile) {
@@ -1556,7 +1491,6 @@ function toggleMenu() {
     }
 }
 
-// Eventos del menu y la navegacion
 els.btnToggleMenu.addEventListener("click", toggleMenu);
 els.sidebarBackdrop.addEventListener("click", closeMobileMenu);
 els.brandLink.addEventListener("click", (e) => {
@@ -1572,7 +1506,6 @@ els.dashboardGrid.addEventListener("click", (e) => {
     if (card) selectSection(card.dataset.openModule);
 });
 
-// Eventos de botones, ventana y formulario
 els.btnCloseFriendlyAlert.addEventListener("click", hideFriendlyAlert);
 els.btnNew.addEventListener("click", () => openModal());
 window.addEventListener("focus", refreshActiveViewSilently);
@@ -1583,7 +1516,6 @@ els.modalBackdrop.addEventListener("click", (e) => {
     if (e.target === els.modalBackdrop) requestCloseModal();
 });
 
-// Eventos del dialogo de confirmacion
 els.btnCloseConfirm.addEventListener("click", () => closeConfirmDialog(false));
 els.btnConfirmCancel.addEventListener("click", () => closeConfirmDialog(false));
 els.btnConfirmAccept.addEventListener("click", () => closeConfirmDialog(true));
@@ -1591,7 +1523,6 @@ els.confirmBackdrop.addEventListener("click", (e) => {
     if (e.target === els.confirmBackdrop) closeConfirmDialog(false);
 });
 
-// Eventos del buscador y del estado vacio
 els.btnClearSearch.addEventListener("click", () => {
     els.searchInput.value = "";
     applyFilter();
@@ -1609,7 +1540,6 @@ els.btnEmptyAction.addEventListener("click", () => {
     }
 });
 
-// Atajos de teclado: Escape cierra y Tab queda dentro del modal
 document.addEventListener("keydown", (e) => {
     const confirmOpen = !els.confirmBackdrop.classList.contains("hidden");
     const modalOpen = !els.modalBackdrop.classList.contains("hidden");
@@ -1650,10 +1580,8 @@ document.addEventListener("keydown", (e) => {
     }
 });
 
-// Ajusta el menu cuando cambia el tamano de la ventana
 window.addEventListener("resize", updateMenuExpandedState);
 
-// Valida un campo mientras el usuario escribe
 function validateFieldEvent(target, normalizeControl = false) {
     const mod = MODULES[state.activeSection];
     if (!mod || !(target instanceof HTMLElement) || !target.getAttribute("name")) return;
@@ -1676,7 +1604,6 @@ function validateFieldEvent(target, normalizeControl = false) {
         return;
     }
 
-    // Revisa duplicados mientras el usuario escribe
     const partialPayload = {};
     for (const f of mod.fields) {
         const ctrl = els.form.elements.namedItem(f.name);
@@ -1688,16 +1615,13 @@ function validateFieldEvent(target, normalizeControl = false) {
     setFieldError(field.name, dup ? dup.message : "");
 }
 
-// Validacion en vivo de los campos del formulario
 els.formFields.addEventListener("input", (e) => validateFieldEvent(e.target, false));
 els.formFields.addEventListener("change", (e) => validateFieldEvent(e.target, true));
 els.formFields.addEventListener("focusout", (e) => validateFieldEvent(e.target, true));
 
-// Busqueda y envio del formulario
 els.searchInput.addEventListener("input", applyFilter);
 els.form.addEventListener("submit", handleSaveRecord);
 
-// Acciones de cada fila: editar, cambiar estado y eliminar
 els.tableBody.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
@@ -1715,6 +1639,5 @@ els.tableBody.addEventListener("click", (e) => {
     }
 });
 
-// Arranque de la aplicacion
 updateMenuExpandedState();
 selectSection("inicio");

@@ -45,7 +45,7 @@ Códigos de respuesta: `200`, `201`, `400`, `404`, `409` y `500`. Los errores de
    - **Windows:** `py -m http.server 5500 --directory front-end`
    - **Linux / macOS:** `python3 -m http.server 5500 --directory front-end`
 
-Pruebas (con PostgreSQL activo): `.\mvnw.cmd test` en Windows o `./mvnw test` en Linux / macOS.
+Pruebas (con PostgreSQL activo): `.\mvnw.cmd test` en Windows o `./mvnw test` en Linux / macOS. Se ejecutan en el esquema aislado `pruebas`, sin tocar tus datos.
 
 ## Evidencias
 
