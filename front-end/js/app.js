@@ -1,6 +1,6 @@
 /**
- * Cliente HTTP para la API REST (http://localhost:3000).
- * Centraliza las peticiones GET, POST, PUT, PATCH y DELETE hacia JSON Server,
+ * Cliente HTTP para la API REST de Spring Boot (http://localhost:8080/api).
+ * Centraliza las peticiones GET, POST, PUT, PATCH y DELETE hacia el backend,
  * con control de tiempo de espera, validación de parámetros y respuestas uniformes.
  */
 
@@ -8,20 +8,14 @@
  * MÓDULO 1: CONFIGURACIÓN DE LA API Y CATÁLOGO DE ERRORES HTTP
  * ============================================================================ */
 
-const API_URL = "http://localhost:3000";
+const API_URL = "http://localhost:8080/api";
 const TIMEOUT_MS = 8000;
-const RECURSOS = new Set([
-    "programas",
-    "aprendices",
-    "instructores",
-    "cursos",
-    "matriculas",
-    "calificaciones",
-]);
+const RECURSOS = new Set(["programas", "aprendices"]);
 
 const MENSAJES_HTTP = {
     400: "La solicitud contiene datos inválidos.",
     404: "No se encontró el recurso o registro solicitado.",
+    405: "El método HTTP no está permitido para este recurso.",
     409: "Existe un conflicto con los datos actuales del servidor.",
     500: "Ocurrió un error interno en el servidor.",
     503: "El servidor no está disponible en este momento.",
@@ -68,7 +62,7 @@ async function peticion(ruta, opciones = {}, mensajeExito = "Solicitud completad
         const data = await res.json().catch(() => null);
 
         if (!res.ok) {
-            const errorServidor = data?.error && data.error !== "Not Found" ? data.error : "";
+            const errorServidor = typeof data?.error === "string" ? data.error : "";
             return {
                 ok: false,
                 status: res.status,
@@ -158,11 +152,6 @@ export function parchearRegistro(recurso, id, datosParciales) {
     );
 }
 
-/** Prueba controlada hacia un recurso inexistente para capturar HTTP 404 Not Found. */
-export function consultarRecursoInexistente(ruta = "/recurso-inexistente") {
-    return peticion(ruta, { method: "GET" });
-}
-
 /** DELETE /:recurso/:id — Elimina un registro del servidor. */
 export function eliminarRegistro(recurso, id) {
     const ruta = construirRuta(recurso, id);
@@ -177,7 +166,18 @@ export function eliminarRegistro(recurso, id) {
     );
 }
 
-/** GET paralelo — Carga el resumen de las 6 colecciones para el inicio. */
+/** GET /aprendices/buscar?texto= — Búsqueda por nombre, apellido o documento (@Query en el backend). */
+export async function buscarAprendices(texto) {
+    const consulta = String(texto ?? "").trim();
+    const res = await peticion(`/aprendices/buscar?texto=${encodeURIComponent(consulta)}`);
+    if (res.ok && Array.isArray(res.data)) {
+        const n = res.data.length;
+        res.descripcion = `Se encontraron ${n} ${n === 1 ? "aprendiz" : "aprendices"}.`;
+    }
+    return res;
+}
+
+/** GET paralelo — Carga el resumen de programas y aprendices para el inicio. */
 export async function consultarResumenInicial() {
     const lista = await Promise.all([...RECURSOS].map(async (r) => [r, await obtenerTodos(r)]));
     const colecciones = {};

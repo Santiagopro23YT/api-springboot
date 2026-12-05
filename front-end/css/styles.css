@@ -1059,8 +1059,7 @@ tbody tr:hover {
     color: var(--active-text);
 }
 
-.estado-badge,
-.nota-badge {
+.estado-badge {
     display: inline-block;
     padding: 3px 10px;
     border-radius: 999px;
@@ -1069,8 +1068,7 @@ tbody tr:hover {
     font-variant-numeric: tabular-nums;
 }
 
-.estado-activo,
-.nota-aprobada {
+.estado-activo {
     background: var(--active-bg);
     color: var(--active-text);
 }
@@ -1078,20 +1076,6 @@ tbody tr:hover {
 .estado-inactivo {
     background: var(--secondary);
     color: var(--text-muted);
-}
-
-.nota-baja {
-    background: var(--error-bg);
-    color: var(--error-text);
-    border: 1px solid var(--error-border);
-}
-
-tbody tr.row-nota-baja td {
-    background-color: #fff5f5;
-}
-
-tbody tr.row-nota-baja:hover td {
-    background-color: #feecec;
 }
 
 /* Responsividad móvil */

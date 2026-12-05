@@ -11,6 +11,7 @@ import {
     actualizarRegistro,
     parchearRegistro,
     eliminarRegistro,
+    buscarAprendices,
     consultarResumenInicial,
 } from "./app.js";
 
@@ -21,16 +22,13 @@ import {
 const TOAST_SUCCESS_MS = 2000;
 const TOAST_ERROR_MS = 5000;
 const TOAST_LEAVE_MS = 200;
+const SEARCH_DEBOUNCE_MS = 300;
 
 const state = {
     activeSection: "inicio",
     records: {
         programas: [],
         aprendices: [],
-        instructores: [],
-        cursos: [],
-        matriculas: [],
-        calificaciones: [],
     },
     filtered: [],
     editingId: null,
@@ -119,37 +117,6 @@ const PATTERNS = {
     },
 };
 
-const DEPENDENCIES = {
-    aprendices: [
-        {
-            collection: "matriculas",
-            field: "aprendizId",
-            message: (n) => `No se puede eliminar el aprendiz porque tiene ${n} ${n === 1 ? "matrícula" : "matrículas"}.`,
-        },
-    ],
-    instructores: [
-        {
-            collection: "cursos",
-            field: "instructorId",
-            message: (n) => `El instructor está asignado a ${n} ${n === 1 ? "curso" : "cursos"}. Reasigna o elimina primero.`,
-        },
-    ],
-    cursos: [
-        {
-            collection: "matriculas",
-            field: "cursoId",
-            message: (n) => `El curso tiene ${n} ${n === 1 ? "matrícula asociada" : "matrículas asociadas"}. Elimínalas primero.`,
-        },
-    ],
-    matriculas: [
-        {
-            collection: "calificaciones",
-            field: "matriculaId",
-            message: () => "La matrícula tiene una calificación asociada. Elimina la calificación primero.",
-        },
-    ],
-};
-
 const MODULES = {
     programas: {
         key: "programas",
@@ -218,6 +185,7 @@ const MODULES = {
         newLabel: "Nuevo aprendiz",
         emptyMessage: "No hay aprendices registrados todavía.",
         description: "Gestión de aprendices",
+        remoteSearch: true,
         icon: "users-round.png",
         uniqueFields: [
             { fields: ["documento"], message: "Ya existe un aprendiz con este número de documento." },
@@ -297,252 +265,6 @@ const MODULES = {
                 placeholder: "Ej. Neiva",
             },
             { name: "estado", label: "Estado", type: "select", options: ["Activo", "Inactivo"] },
-        ],
-    },
-
-    instructores: {
-        key: "instructores",
-        title: "Instructores",
-        singular: "Instructor",
-        article: "el",
-        newLabel: "Nuevo instructor",
-        emptyMessage: "No hay instructores registrados todavía.",
-        description: "Equipo de instructores",
-        icon: "presentation.png",
-        uniqueFields: [
-            { fields: ["documento"], message: "Ya existe un instructor con este número de documento." },
-            { fields: ["correo"], message: "Ya existe un instructor con este correo electrónico." },
-        ],
-        columns: [
-            { key: "nombreCompleto", label: "Nombre completo" },
-            { key: "documento", label: "Documento", className: "cell-num" },
-            { key: "correo", label: "Correo electrónico" },
-            { key: "especialidad", label: "Especialidad" },
-            { key: "estado", label: "Estado", type: "badge", className: "cell-nowrap" },
-        ],
-        fields: [
-            {
-                name: "documento",
-                label: "Documento *",
-                type: "text",
-                required: true,
-                maxLength: 12,
-                pattern: PATTERNS.documento,
-                placeholder: "Ej. 12345678",
-            },
-            {
-                name: "nombres",
-                label: "Nombres *",
-                type: "text",
-                required: true,
-                minLength: 2,
-                maxLength: 60,
-                pattern: PATTERNS.soloLetras,
-                placeholder: "Ej. Carlos",
-            },
-            {
-                name: "apellidos",
-                label: "Apellidos *",
-                type: "text",
-                required: true,
-                minLength: 2,
-                maxLength: 60,
-                pattern: PATTERNS.soloLetras,
-                placeholder: "Ej. Ramírez",
-            },
-            {
-                name: "correo",
-                label: "Correo electrónico *",
-                type: "email",
-                required: true,
-                lowercase: true,
-                maxLength: 120,
-                pattern: PATTERNS.correo,
-                placeholder: "carlos.ramirez@example.com",
-            },
-            {
-                name: "especialidad",
-                label: "Especialidad",
-                type: "text",
-                minLength: 3,
-                maxLength: 80,
-                pattern: PATTERNS.soloLetras,
-                placeholder: "Ej. Desarrollo de Software",
-            },
-            { name: "estado", label: "Estado", type: "select", options: ["Activo", "Inactivo"] },
-        ],
-    },
-
-    cursos: {
-        key: "cursos",
-        title: "Cursos",
-        singular: "Curso",
-        article: "el",
-        newLabel: "Nuevo curso",
-        emptyMessage: "No hay cursos registrados todavía.",
-        description: "Oferta de cursos",
-        icon: "book-open.png",
-        deps: ["instructores"],
-        uniqueFields: [{ fields: ["nombre"], message: "Ya existe un curso con este nombre." }],
-        columns: [
-            { key: "nombre", label: "Curso" },
-            { key: "instructorId", label: "Instructor" },
-            { key: "horas", label: "Intensidad", type: "hours", className: "cell-num" },
-            { key: "descripcion", label: "Descripción", className: "cell-wrap" },
-            { key: "estado", label: "Estado", type: "badge", className: "cell-nowrap" },
-        ],
-        fields: [
-            {
-                name: "nombre",
-                label: "Nombre del curso *",
-                type: "text",
-                required: true,
-                minLength: 3,
-                maxLength: 100,
-                textType: "titulo",
-                placeholder: "Ej. Fundamentos de Java",
-            },
-            {
-                name: "horas",
-                label: "Horas",
-                type: "number",
-                integer: true,
-                min: 1,
-                max: 1000,
-                placeholder: "Ej. 60",
-            },
-            {
-                name: "instructorId",
-                label: "Instructor",
-                type: "select",
-                relation: "instructores",
-                optionLabel: (item) => `${item.nombres || ""} ${item.apellidos || ""}`.trim() || `ID ${item.id}`,
-                emptyOption: "Sin instructor asignado",
-            },
-            { name: "estado", label: "Estado", type: "select", options: ["Disponible", "Finalizado"] },
-            {
-                name: "descripcion",
-                label: "Descripción",
-                type: "textarea",
-                maxLength: 300,
-                textType: "libre",
-                fullWidth: true,
-                placeholder: "Resumen del contenido del curso",
-            },
-        ],
-    },
-
-    matriculas: {
-        key: "matriculas",
-        title: "Matrículas",
-        singular: "Matrícula",
-        article: "la",
-        newLabel: "Nueva matrícula",
-        emptyMessage: "No hay matrículas registradas todavía.",
-        description: "Inscripciones a cursos",
-        icon: "user-round.png",
-        deps: ["aprendices", "cursos"],
-        uniqueFields: [
-            { fields: ["aprendizId", "cursoId"], message: "El aprendiz ya está matriculado en este curso." },
-        ],
-        columns: [
-            { key: "aprendizId", label: "Aprendiz" },
-            { key: "cursoId", label: "Curso" },
-            { key: "fechaMatricula", label: "Fecha de matrícula", className: "cell-num" },
-            { key: "estado", label: "Estado", type: "badge", className: "cell-nowrap" },
-        ],
-        fields: [
-            {
-                name: "aprendizId",
-                label: "Aprendiz *",
-                type: "select",
-                required: true,
-                relation: "aprendices",
-                optionLabel: (item) => `${item.nombres || ""} ${item.apellidos || ""}`.trim() || item.documento,
-                emptyOption: "Selecciona un aprendiz",
-            },
-            {
-                name: "cursoId",
-                label: "Curso *",
-                type: "select",
-                required: true,
-                relation: "cursos",
-                optionLabel: (item) => item.nombre || `Curso ${item.id}`,
-                emptyOption: "Selecciona un curso",
-            },
-            {
-                name: "fechaMatricula",
-                label: "Fecha de matrícula *",
-                type: "date",
-                required: true,
-                minDate: "2000-01-01",
-                noFutureDate: true,
-                defaultValue: () => new Date().toISOString().slice(0, 10),
-            },
-            { name: "estado", label: "Estado", type: "select", options: ["Matriculado", "Retirado"] },
-        ],
-    },
-
-    calificaciones: {
-        key: "calificaciones",
-        title: "Calificaciones",
-        singular: "Calificación",
-        article: "la",
-        newLabel: "Nueva calificación",
-        emptyMessage: "No hay calificaciones registradas todavía.",
-        description: "Resultados académicos",
-        icon: "clipboard-check.png",
-        deps: ["matriculas", "aprendices", "cursos"],
-        uniqueFields: [
-            { fields: ["matriculaId"], message: "Esta matrícula ya tiene una calificación registrada." },
-        ],
-        columns: [
-            { key: "matriculaId", label: "Aprendiz y curso" },
-            { key: "nota", label: "Nota", type: "grade", className: "cell-num" },
-            { key: "observacion", label: "Observación", className: "cell-wrap" },
-            { key: "fecha", label: "Fecha", className: "cell-num" },
-        ],
-        fields: [
-            {
-                name: "matriculaId",
-                label: "Matrícula *",
-                type: "select",
-                required: true,
-                fixedOnEdit: true,
-                relation: "matriculas",
-                optionLabel: (item) =>
-                    `${resolveRelationLabel("aprendices", item.aprendizId)} — ${resolveRelationLabel("cursos", item.cursoId)}`,
-                emptyOption: "Selecciona una matrícula",
-                fullWidth: true,
-            },
-            {
-                name: "nota",
-                label: "Nota (0.0 - 5.0) *",
-                type: "number",
-                step: "0.01",
-                min: 0,
-                max: 5,
-                required: true,
-                placeholder: "Ej. 4.5",
-            },
-            {
-                name: "fecha",
-                label: "Fecha *",
-                type: "date",
-                required: true,
-                minDate: "2000-01-01",
-                noFutureDate: true,
-                defaultValue: () => new Date().toISOString().slice(0, 10),
-            },
-            {
-                name: "observacion",
-                label: "Observación",
-                type: "textarea",
-                maxLength: 300,
-                textType: "libre",
-                fullWidth: true,
-                placeholder: "Ej. Excelente desempeño",
-            },
         ],
     },
 };
@@ -738,35 +460,12 @@ function getFullName(item) {
     return `${item?.nombres || ""} ${item?.apellidos || ""}`.trim();
 }
 
-function resolveRelationLabel(relationKey, id, emptyFallback = "—") {
-    if (!id) return emptyFallback;
-    const list = state.records[relationKey] || [];
-    const found = list.find((item) => String(getRecordId(item)) === String(id));
-    if (!found) return "No disponible";
-
-    if (relationKey === "aprendices" || relationKey === "instructores") {
-        return getFullName(found) || found.documento || "Sin nombre";
-    }
-    if (relationKey === "cursos" || relationKey === "programas") {
-        return found.nombre || "Sin nombre";
-    }
-    if (relationKey === "matriculas") {
-        return `${resolveRelationLabel("aprendices", found.aprendizId)} — ${resolveRelationLabel("cursos", found.cursoId)}`;
-    }
-    return String(id);
-}
-
 function formatCellValue(col, item) {
     const key = col.key;
     if (key === "nombreCompleto") {
         return getFullName(item) || item.documento || "—";
     }
     const val = item[key];
-    if (key === "instructorId") return resolveRelationLabel("instructores", val, "Sin asignar");
-    if (key === "aprendizId") return resolveRelationLabel("aprendices", val);
-    if (key === "cursoId") return resolveRelationLabel("cursos", val);
-    if (key === "matriculaId") return resolveRelationLabel("matriculas", val);
-
     const hasValue = val !== null && val !== undefined && String(val).trim() !== "";
     if (!hasValue) return "—";
 
@@ -774,29 +473,13 @@ function formatCellValue(col, item) {
         const n = Number(val);
         return `${val} ${n === 1 ? "mes" : "meses"}`;
     }
-    if (col.type === "hours") {
-        return `${val} h`;
-    }
-    if (col.type === "grade") {
-        const num = Number(val);
-        if (Number.isNaN(num)) return String(val);
-        const hasTwoDecimals = Math.abs(num * 10 - Math.round(num * 10)) > 1e-9;
-        return hasTwoDecimals ? num.toFixed(2) : num.toFixed(1);
-    }
     return String(val);
 }
 
 function getRecordSummary(mod, item) {
     if (!item) return "";
     if (mod.key === "programas") return `${item.codigo || ""} — ${item.nombre || ""}`.replace(/^ — | — $/g, "");
-    if (mod.key === "aprendices" || mod.key === "instructores") return getFullName(item) || item.documento || "";
-    if (mod.key === "cursos") return item.nombre || "";
-    if (mod.key === "matriculas") {
-        return `${resolveRelationLabel("aprendices", item.aprendizId)} en ${resolveRelationLabel("cursos", item.cursoId)}`;
-    }
-    if (mod.key === "calificaciones") {
-        return `${resolveRelationLabel("matriculas", item.matriculaId)} (${formatCellValue({ key: "nota", type: "grade" }, item)})`;
-    }
+    if (mod.key === "aprendices") return getFullName(item) || item.documento || "";
     return "";
 }
 
@@ -848,6 +531,25 @@ function updateStatsLabel(filteredCount, totalCount, hasQuery) {
     els.totalCount = document.getElementById("total-count");
 }
 
+let remoteSearchTimer = null;
+let remoteSearchSeq = 0;
+
+/** Aprendices: búsqueda en el backend con la consulta @Query (GET /api/aprendices/buscar). */
+function applyRemoteSearch(rawQuery) {
+    clearTimeout(remoteSearchTimer);
+    const seq = ++remoteSearchSeq;
+    remoteSearchTimer = setTimeout(async () => {
+        const res = await buscarAprendices(rawQuery);
+        if (seq !== remoteSearchSeq || state.activeSection !== "aprendices") return;
+        if (!res.ok) {
+            showToast("error", res.status, "No se pudo realizar la búsqueda", res.descripcion, "aprendices");
+            return;
+        }
+        state.filtered = Array.isArray(res.data) ? res.data : [];
+        renderTable();
+    }, SEARCH_DEBOUNCE_MS);
+}
+
 function applyFilter() {
     const mod = MODULES[state.activeSection];
     const currentList = state.records[state.activeSection] || [];
@@ -855,6 +557,13 @@ function applyFilter() {
     const q = normalizeSearchText(rawQuery);
 
     els.btnClearSearch.classList.toggle("hidden", rawQuery.length === 0);
+
+    if (mod?.remoteSearch && rawQuery) {
+        applyRemoteSearch(rawQuery);
+        return;
+    }
+    remoteSearchSeq++;
+    clearTimeout(remoteSearchTimer);
 
     if (!q || !mod) {
         state.filtered = [...currentList];
@@ -870,9 +579,7 @@ function applyFilter() {
 }
 
 function getStatusBadgeClass(value) {
-    return value === "Inactivo" || value === "Finalizado" || value === "Retirado"
-        ? "estado-inactivo"
-        : "estado-activo";
+    return value === "Inactivo" ? "estado-inactivo" : "estado-activo";
 }
 
 function renderTable() {
@@ -927,7 +634,6 @@ function renderTable() {
         .map((item) => {
             const id = getRecordId(item);
             const recordLabel = getRecordSummary(mod, item) || mod.singular;
-            const esNotaBaja = mod.key === "calificaciones" && Number(item.nota) < 3.0;
 
             const cells = columns
                 .map((col) => {
@@ -961,11 +667,6 @@ function renderTable() {
                         `;
                     }
 
-                    if (col.type === "grade") {
-                        const cls = esNotaBaja ? "nota-baja" : "nota-aprobada";
-                        return `<td class="${classAttr}" ${dataLabel}><span class="nota-badge ${cls}">${escapeHtml(text)}</span></td>`;
-                    }
-
                     if (col.type === "badge") {
                         const cls = getStatusBadgeClass(item[col.key]);
                         return `<td class="${classAttr}" ${dataLabel}><span class="estado-badge ${cls}">${escapeHtml(text)}</span></td>`;
@@ -977,7 +678,7 @@ function renderTable() {
                 .join("");
 
             return `
-                <tr class="${esNotaBaja ? "row-nota-baja" : ""}">
+                <tr>
                     ${cells}
                     <td class="td-actions">
                         <div class="actions-cell">
@@ -1578,6 +1279,21 @@ async function syncLiveReferencesAndCheckDuplicates(mod, payload, editingId) {
     return { ok: true };
 }
 
+/** Marca en el formulario los errores devueltos por el backend (400 con detalles o 409 por duplicado). */
+function markServerFieldErrors(mod, res) {
+    const detalles = res.data?.detalles;
+    if (res.status === 400 && detalles && typeof detalles === "object") {
+        for (const [campo, mensaje] of Object.entries(detalles)) {
+            if (mod.fields.some((f) => f.name === campo)) setFieldError(campo, mensaje);
+        }
+        return;
+    }
+    if (res.status === 409) {
+        const rule = (mod.uniqueFields || []).find((u) => u.message === res.descripcion);
+        if (rule) setFieldError(rule.fields[rule.fields.length - 1], rule.message);
+    }
+}
+
 async function handleSaveRecord(event) {
     event.preventDefault();
     if (state.busy) return;
@@ -1607,11 +1323,15 @@ async function handleSaveRecord(event) {
             return;
         }
 
+        const body = Object.fromEntries(
+            Object.entries(payload).map(([key, value]) => [key, value === "" ? null : value])
+        );
         const res = isEdit
-            ? await actualizarRegistro(mod.key, editingId, { id: editingId, ...payload })
-            : await crearRegistro(mod.key, payload);
+            ? await actualizarRegistro(mod.key, editingId, { id: editingId, ...body })
+            : await crearRegistro(mod.key, body);
 
         if (!res.ok) {
+            markServerFieldErrors(mod, res);
             showToast(
                 "error",
                 res.status,
@@ -1690,20 +1410,6 @@ async function handleDeleteRecord(id) {
 
     state.busy = true;
     try {
-        const depRules = DEPENDENCIES[mod.key] || [];
-        for (const rule of depRules) {
-            const depRes = await obtenerTodos(rule.collection);
-            if (!depRes.ok || !Array.isArray(depRes.data)) {
-                showToast("error", depRes.status, "No pudimos validar relaciones", depRes.descripcion);
-                return;
-            }
-            const count = depRes.data.filter((r) => String(r[rule.field]) === String(id)).length;
-            if (count > 0) {
-                showToast("error", "Validación", "No se puede eliminar", rule.message(count));
-                return;
-            }
-        }
-
         const res = await eliminarRegistro(mod.key, id);
 
         if (!res.ok) {
@@ -1757,6 +1463,9 @@ function selectSection(sectionKey) {
     els.moduleTitle.textContent = mod.title;
     els.moduleSubtitle.textContent = mod.description;
     els.btnNewLabel.textContent = mod.newLabel;
+    els.searchInput.placeholder = mod.remoteSearch
+        ? "Buscar por nombre, apellido o documento..."
+        : "Buscar en la tabla...";
 
     els.dashboardView.classList.add("hidden");
     els.crudView.classList.remove("hidden");
