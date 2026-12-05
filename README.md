@@ -2,7 +2,7 @@
 
 Aplicación web bajo **arquitectura por capas** que migra el ejercicio previo basado en `json-server` (`db.json`) hacia un backend en **Java con Spring Boot** conectado a **PostgreSQL en Docker**, integrado con un cliente web (`front-end/`).
 
-> **Estado actual del repositorio:** Fase inicial de documentación y preparación en la rama `dev`. La estructura ejecutable (`docker-compose.yml`, `.env.example`, backend Spring Boot y `front-end/`) se implementará de forma incremental a partir de esta base.
+> **Estado actual del repositorio:** Contenedor PostgreSQL (`docker-compose.yml`), variables de entorno (`.env.example`) y proyecto base Spring Boot en `backend/` con `GET /health` y configuración CORS verificados. Los módulos `programas` y `aprendices` y la integración con `front-end/` se implementarán a continuación.
 
 ## Arquitectura por capas
 
@@ -54,21 +54,23 @@ Aplicación web bajo **arquitectura por capas** que migra el ejercicio previo ba
    docker compose up -d
    ```
 
-3. **Ejecutar el backend Spring Boot:**
+3. **Ejecutar el backend Spring Boot desde `backend/`:**
    - **Windows (PowerShell / CMD):**
 
      ```powershell
+     cd backend
      .\mvnw.cmd spring-boot:run
      ```
 
    - **Linux / macOS:**
 
      ```bash
+     cd backend
      ./mvnw spring-boot:run
      ```
 
 4. **Verificar el servidor y abrir el cliente web:**
-   - Comprobar `GET /health` en el puerto configurado para el backend.
+   - Comprobar `GET http://localhost:8080/health` (o el puerto definido en `SERVER_PORT`).
    - Abrir `front-end/index.html` mediante un servidor local y validar operaciones CRUD, búsqueda y manejo de errores HTTP sin bloqueos ni fallos de CORS.
 
 ## Documentación del repositorio
