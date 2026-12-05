@@ -1,58 +1,63 @@
 # Gestión Académica SENA
 
-Aplicación web con **arquitectura por capas** que migra el prototipo previo (`json-server`) hacia **Spring Boot**, **PostgreSQL en Docker** y un cliente web (`front-end/`).
-
-> **Estado actual:** Docker (`postgres:16-alpine`), `.env` / `.env.example`, `GET /health`, CORS y la API REST de `programas` y `aprendices` (CRUD, búsqueda con `@Query` y manejo de errores HTTP) están funcionando, junto con el cliente web `front-end/` conectado al backend.
+Aplicación web por capas para gestionar **programas** y **aprendices**: cliente web (`front-end/`), API REST en **Spring Boot** (`backend/`) y base de datos **PostgreSQL** en Docker.
 
 ## Arquitectura
 
-- **Presentación (`front-end/`):** HTML, CSS y JavaScript (módulos ES). `js/app.js` centraliza las peticiones `fetch` a `http://localhost:8080/api` y `js/ui.js` gestiona la interfaz; no accede directamente a la base de datos.
-- **Backend (`backend/` — Java / Spring Boot):** `controller`, `repository` (Spring Data JPA + `@Query`), `model` y `exception` (respuestas de error uniformes).
-- **Datos (`docker-compose.yml`):** PostgreSQL con volumen persistente `postgres_data`.
+| Capa | Carpeta | Contenido |
+|---|---|---|
+| Presentación | `front-end/` | HTML, CSS y JavaScript. `js/app.js` hace las peticiones `fetch` y `js/ui.js` maneja la interfaz. |
+| Lógica y API REST | `backend/` | `controller`, `repository` (Spring Data JPA y `@Query`), `model` y `exception`. |
+| Datos | `docker-compose.yml` | PostgreSQL 16 con el volumen persistente `postgres_data`. |
 
-## Modelo y endpoints
+## Modelo de datos
 
-- **`programas`** (`id`, `nombre`, `codigo`, `nivel`, `duracion`, `estado`) → `/api/programas` (`GET`, `GET /{id}`, `POST`, `PUT`, `PATCH`, `DELETE`)
-- **`aprendices`** (`id`, `documento`, `nombres`, `apellidos`, `correo`, `telefono`, `fechaNacimiento`, `ciudad`, `estado`) → `/api/aprendices` (`GET`, `GET /{id}`, `POST`, `PUT`, `PATCH`, `DELETE`) y `GET /api/aprendices/buscar?texto=...` (nombre, apellido o documento)
-- **Estado del servidor** → `GET /health`
+- **Programa:** `id`, `nombre`, `codigo`, `nivel`, `duracion` (meses) y `estado`.
+- **Aprendiz:** `id`, `documento`, `nombres`, `apellidos`, `correo`, `telefono`, `fechaNacimiento`, `ciudad` y `estado`.
 
-Respuestas: `200` (consulta, actualización o eliminación), `201` (creación), `400` (datos inválidos), `404` (registro inexistente), `409` (documento, correo o código duplicado) y `500` (error interno). Los errores devuelven JSON con `status`, `error` (mensaje para el usuario) y, en validaciones, `detalles` por campo.
+## Endpoints
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/health` | Estado del servidor |
+| `GET`, `POST` | `/api/programas` | Listar y crear programas |
+| `GET`, `PUT`, `PATCH`, `DELETE` | `/api/programas/{id}` | Consultar, actualizar y eliminar un programa |
+| `GET`, `POST` | `/api/aprendices` | Listar y crear aprendices |
+| `GET`, `PUT`, `PATCH`, `DELETE` | `/api/aprendices/{id}` | Consultar, actualizar y eliminar un aprendiz |
+| `GET` | `/api/aprendices/buscar?texto=...` | Buscar por nombre, apellido o documento, sin distinguir tildes |
+
+Códigos de respuesta: `200`, `201`, `400`, `404`, `409` y `500`. Los errores devuelven un JSON con el mensaje en el campo `error`.
 
 ## Ejecución local
 
-1. **Variables de entorno:** copia `.env.example` a `.env` y define `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` y `DB_PORT` (usa otro puerto como `5433` si el `5432` ya está ocupado en tu equipo).
-2. **Base de datos:**
+1. Copia `.env.example` a `.env` y completa `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` y `DB_PORT`.
+2. Levanta la base de datos:
 
    ```bash
    docker compose up -d
    ```
 
-3. **Backend (desde `backend/`):**
+3. Ejecuta el backend desde `backend/`:
    - **Windows:** `.\mvnw.cmd spring-boot:run`
    - **Linux / macOS:** `./mvnw spring-boot:run`
-
-4. **Pruebas (con PostgreSQL activo):** `.\mvnw.cmd test` en Windows o `./mvnw test` en Linux / macOS.
-5. **Comprobación:** consulta `http://localhost:8080/health` (debe responder `200 OK`).
-6. **Cliente web:** con el backend activo, sirve `front-end/` desde un servidor local (los módulos ES no funcionan abriendo el archivo directamente):
+4. Comprueba `http://localhost:8080/health`.
+5. Sirve el cliente web desde la raíz del repositorio y abre `http://localhost:5500`:
    - **Windows:** `py -m http.server 5500 --directory front-end`
    - **Linux / macOS:** `python3 -m http.server 5500 --directory front-end`
-   - También sirve la extensión *Live Server* de VS Code.
 
-   Abre `http://localhost:5500` para listar, crear, editar, cambiar el estado, buscar y eliminar programas y aprendices. La búsqueda de aprendices consulta `GET /api/aprendices/buscar` sin distinguir mayúsculas ni tildes.
+Pruebas (con PostgreSQL activo): `.\mvnw.cmd test` en Windows o `./mvnw test` en Linux / macOS.
 
-## Evidencias de funcionamiento
+## Evidencias
 
-| # | Evidencia | Captura |
-|---|---|---|
-| 1 | Contenedor de PostgreSQL activo (`docker compose ps`) | [01-postgresql-docker.png](docs/evidencias/01-postgresql-docker.png) |
-| 2 | Respuesta de `GET /health` | [02-health.png](docs/evidencias/02-health.png) |
-| 3 | Formulario de creación de un aprendiz en el cliente web | [03-crear-aprendiz-formulario.png](docs/evidencias/03-crear-aprendiz-formulario.png) |
-| 4 | Aprendiz creado (`201`) | [04-aprendiz-creado.png](docs/evidencias/04-aprendiz-creado.png) |
-| 5 | Edición del aprendiz (ciudad) | [05-editar-aprendiz.png](docs/evidencias/05-editar-aprendiz.png) |
-| 6 | Aprendiz actualizado (`200`) | [06-aprendiz-actualizado.png](docs/evidencias/06-aprendiz-actualizado.png) |
-| 7 | Búsqueda sin tildes con `GET /api/aprendices/buscar` | [07-busqueda-aprendiz.png](docs/evidencias/07-busqueda-aprendiz.png) |
-| 8 | Registros reflejados en PostgreSQL (`psql`) | [08-registros-postgresql.png](docs/evidencias/08-registros-postgresql.png) |
+| Evidencia | Captura |
+|---|---|
+| Contenedor de PostgreSQL activo | [01-postgresql-docker.png](docs/evidencias/01-postgresql-docker.png) |
+| Respuesta de `/health` | [02-health.png](docs/evidencias/02-health.png) |
+| Crear un aprendiz desde el cliente web | [03](docs/evidencias/03-crear-aprendiz-formulario.png) · [04](docs/evidencias/04-aprendiz-creado.png) |
+| Editar un aprendiz | [05](docs/evidencias/05-editar-aprendiz.png) · [06](docs/evidencias/06-aprendiz-actualizado.png) |
+| Buscar un aprendiz | [07-busqueda-aprendiz.png](docs/evidencias/07-busqueda-aprendiz.png) |
+| Registros en PostgreSQL | [08-registros-postgresql.png](docs/evidencias/08-registros-postgresql.png) |
 
 ## Documentación
 
-- [Guía de colaboración](CONTRIBUTING.md) · [Convenciones de commits](docs/COMMITS.md) · [Historial de cambios](CHANGELOG.md)
+[Guía de colaboración](CONTRIBUTING.md) · [Convenciones de commits](docs/COMMITS.md) · [Historial de cambios](CHANGELOG.md)

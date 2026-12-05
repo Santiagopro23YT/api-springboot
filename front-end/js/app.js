@@ -1,17 +1,14 @@
-/**
- * Cliente HTTP para la API REST de Spring Boot (http://localhost:8080/api).
- * Centraliza las peticiones GET, POST, PUT, PATCH y DELETE hacia el backend,
- * con control de tiempo de espera, validación de parámetros y respuestas uniformes.
- */
+// Cliente HTTP para la API REST de Spring Boot.
+// Centraliza las peticiones GET, POST, PUT, PATCH y DELETE hacia el backend.
 
-/* ============================================================================
- * MÓDULO 1: CONFIGURACIÓN DE LA API Y CATÁLOGO DE ERRORES HTTP
- * ============================================================================ */
+// Modulo 1: Configuracion de la API y mensajes de error HTTP
 
+// Direccion del backend, tiempo de espera y recursos permitidos
 const API_URL = "http://localhost:8080/api";
 const TIMEOUT_MS = 8000;
 const RECURSOS = new Set(["programas", "aprendices"]);
 
+// Mensajes por codigo HTTP cuando el servidor no envia uno
 const MENSAJES_HTTP = {
     400: "La solicitud contiene datos inválidos.",
     404: "No se encontró el recurso o registro solicitado.",
@@ -21,11 +18,9 @@ const MENSAJES_HTTP = {
     503: "El servidor no está disponible en este momento.",
 };
 
-/* ============================================================================
- * MÓDULO 2: VALIDACIÓN DE ENTRADA Y NÚCLEO FETCH (ASYNC/AWAIT + TRY/CATCH)
- * ============================================================================ */
+// Modulo 2: Validacion de datos y funcion fetch
 
-/** Construye una ruta segura validando el recurso y, si aplica, el id. */
+// Construye una ruta valida para el recurso y el id
 function construirRuta(recurso, id = null) {
     if (!RECURSOS.has(recurso)) return null;
     if (id === null) return `/${recurso}`;
@@ -33,17 +28,12 @@ function construirRuta(recurso, id = null) {
     return idLimpio ? `/${recurso}/${encodeURIComponent(idLimpio)}` : null;
 }
 
-/** Verifica que los datos enviados en POST/PUT correspondan a un objeto válido. */
+// Verifica que los datos enviados sean un objeto
 function esObjetoValido(datos) {
     return typeof datos === "object" && datos !== null && !Array.isArray(datos);
 }
 
-/**
- * Ejecuta una petición HTTP con tiempo límite y devuelve { ok, status, data, descripcion }.
- * @param {string} ruta
- * @param {RequestInit} [opciones]
- * @param {string} [mensajeExito]
- */
+// Ejecuta una peticion HTTP con tiempo limite y devuelve ok, status, data y descripcion
 async function peticion(ruta, opciones = {}, mensajeExito = "Solicitud completada.") {
     const controlador = new AbortController();
     const temporizador = setTimeout(() => controlador.abort(), TIMEOUT_MS);
@@ -91,11 +81,9 @@ async function peticion(ruta, opciones = {}, mensajeExito = "Solicitud completad
     }
 }
 
-/* ============================================================================
- * MÓDULO 3: MÉTODOS CRUD (GET, POST, PUT, PATCH, DELETE)
- * ============================================================================ */
+// Modulo 3: Metodos CRUD y busqueda
 
-/** GET /:recurso — Consulta todos los registros de una colección. */
+// GET: consulta todos los registros de un recurso
 export async function obtenerTodos(recurso) {
     const ruta = construirRuta(recurso);
     if (!ruta) {
@@ -110,7 +98,7 @@ export async function obtenerTodos(recurso) {
     return res;
 }
 
-/** POST /:recurso — Crea un nuevo registro en el servidor. */
+// POST: crea un registro
 export function crearRegistro(recurso, datos) {
     const ruta = construirRuta(recurso);
     if (!ruta || !esObjetoValido(datos)) {
@@ -124,7 +112,7 @@ export function crearRegistro(recurso, datos) {
     );
 }
 
-/** PUT /:recurso/:id — Actualiza un registro existente. */
+// PUT: actualiza un registro completo
 export function actualizarRegistro(recurso, id, datos) {
     const ruta = construirRuta(recurso, id);
     if (!ruta || !esObjetoValido(datos)) {
@@ -138,7 +126,7 @@ export function actualizarRegistro(recurso, id, datos) {
     );
 }
 
-/** PATCH /:recurso/:id — Actualiza parcialmente un registro existente. */
+// PATCH: actualiza parte de un registro
 export function parchearRegistro(recurso, id, datosParciales) {
     const ruta = construirRuta(recurso, id);
     if (!ruta || !esObjetoValido(datosParciales)) {
@@ -152,7 +140,7 @@ export function parchearRegistro(recurso, id, datosParciales) {
     );
 }
 
-/** DELETE /:recurso/:id — Elimina un registro del servidor. */
+// DELETE: elimina un registro
 export function eliminarRegistro(recurso, id) {
     const ruta = construirRuta(recurso, id);
     if (!ruta) {
@@ -166,7 +154,7 @@ export function eliminarRegistro(recurso, id) {
     );
 }
 
-/** GET /aprendices/buscar?texto= — Búsqueda por nombre, apellido o documento (@Query en el backend). */
+// GET /aprendices/buscar: busca por nombre, apellido o documento
 export async function buscarAprendices(texto) {
     const consulta = String(texto ?? "").trim();
     const res = await peticion(`/aprendices/buscar?texto=${encodeURIComponent(consulta)}`);
@@ -177,7 +165,7 @@ export async function buscarAprendices(texto) {
     return res;
 }
 
-/** GET paralelo — Carga el resumen de programas y aprendices para el inicio. */
+// Carga programas y aprendices al mismo tiempo para el panel de inicio
 export async function consultarResumenInicial() {
     const lista = await Promise.all([...RECURSOS].map(async (r) => [r, await obtenerTodos(r)]));
     const colecciones = {};
