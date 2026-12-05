@@ -60,6 +60,13 @@ class AprendizRepositoryTest {
 		assertEquals(1, porApellido.size());
 		assertEquals("1098765432", porApellido.get(0).getDocumento());
 
+		List<Aprendiz> sinTildes = aprendizRepository.buscarPorTexto("gomez");
+		assertEquals(1, sinTildes.size());
+		assertEquals("1098765432", sinTildes.get(0).getDocumento());
+
+		List<Aprendiz> conTildeEnBusqueda = aprendizRepository.buscarPorTexto("Mendozá");
+		assertEquals(1, conTildeEnBusqueda.size());
+
 		List<Aprendiz> porNombreCompleto = aprendizRepository.buscarPorTexto("laura camila mendoza");
 		assertEquals(1, porNombreCompleto.size());
 		assertEquals("1023456789", porNombreCompleto.get(0).getDocumento());

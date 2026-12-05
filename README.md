@@ -2,11 +2,11 @@
 
 Aplicación web con **arquitectura por capas** que migra el prototipo previo (`json-server`) hacia **Spring Boot**, **PostgreSQL en Docker** y un cliente web (`front-end/`).
 
-> **Estado actual:** Docker (`postgres:16-alpine`), `.env` / `.env.example`, `GET /health`, CORS y la API REST de `programas` y `aprendices` (CRUD, búsqueda con `@Query` y manejo de errores HTTP) están funcionando. Queda pendiente la integración con `front-end/`.
+> **Estado actual:** Docker (`postgres:16-alpine`), `.env` / `.env.example`, `GET /health`, CORS y la API REST de `programas` y `aprendices` (CRUD, búsqueda con `@Query` y manejo de errores HTTP) están funcionando, junto con el cliente web `front-end/` conectado al backend.
 
 ## Arquitectura
 
-- **Presentación (`front-end/`):** HTML, CSS y JavaScript comunicándose por HTTP sin errores de CORS *(pendiente de integrar)*.
+- **Presentación (`front-end/`):** HTML, CSS y JavaScript (módulos ES). `js/app.js` centraliza las peticiones `fetch` a `http://localhost:8080/api` y `js/ui.js` gestiona la interfaz; no accede directamente a la base de datos.
 - **Backend (`backend/` — Java / Spring Boot):** `controller`, `repository` (Spring Data JPA + `@Query`), `model` y `exception` (respuestas de error uniformes).
 - **Datos (`docker-compose.yml`):** PostgreSQL con volumen persistente `postgres_data`.
 
@@ -32,7 +32,13 @@ Respuestas: `200` (consulta, actualización o eliminación), `201` (creación), 
    - **Linux / macOS:** `./mvnw spring-boot:run`
 
 4. **Pruebas (con PostgreSQL activo):** `.\mvnw.cmd test` en Windows o `./mvnw test` en Linux / macOS.
-5. **Comprobación:** consulta `http://localhost:8080/health` (debe responder `200 OK`). Cuando se integre `front-end/`, ábrelo desde un servidor local.
+5. **Comprobación:** consulta `http://localhost:8080/health` (debe responder `200 OK`).
+6. **Cliente web:** con el backend activo, sirve `front-end/` desde un servidor local (los módulos ES no funcionan abriendo el archivo directamente):
+   - **Windows:** `py -m http.server 5500 --directory front-end`
+   - **Linux / macOS:** `python3 -m http.server 5500 --directory front-end`
+   - También sirve la extensión *Live Server* de VS Code.
+
+   Abre `http://localhost:5500` para listar, crear, editar, cambiar el estado, buscar y eliminar programas y aprendices. La búsqueda de aprendices consulta `GET /api/aprendices/buscar` sin distinguir mayúsculas ni tildes.
 
 ## Documentación
 
