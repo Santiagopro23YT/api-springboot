@@ -25,6 +25,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+// Pruebas del controlador de aprendices con MockMvc sobre PostgreSQL
+// Cada prueba se deshace al terminar gracias a @Transactional
 @SpringBootTest
 @Transactional
 class AprendizControllerTest {
@@ -37,11 +39,13 @@ class AprendizControllerTest {
 
 	private MockMvc mockMvc;
 
+	// Prepara MockMvc antes de cada prueba
 	@BeforeEach
 	void configurarMockMvc() {
 		mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
 	}
 
+	// Flujo completo: crear, listar, buscar, actualizar, cambiar estado y eliminar
 	@Test
 	void crudCompletoYBusquedaPersonalizadaDeAprendiz() throws Exception {
 		String nuevoJson = """
@@ -118,6 +122,7 @@ class AprendizControllerTest {
 				.andExpect(jsonPath("$[*].documento", not(hasItem("1055123456"))));
 	}
 
+	// Errores: 409 por duplicados, 400 por datos invalidos y 404 por id inexistente
 	@Test
 	void rechazarDuplicadosErroresDeValidacionYNoEncontrado() throws Exception {
 		Aprendiz existente = new Aprendiz();

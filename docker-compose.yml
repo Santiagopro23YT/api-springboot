@@ -1,16 +1,20 @@
 services:
+  # Base de datos PostgreSQL 16 (RNF1)
   postgres:
     image: postgres:16-alpine
     container_name: api-springboot-postgres
     restart: unless-stopped
+    # Credenciales tomadas del archivo .env (RNF2)
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+    # Puerto local configurable con DB_PORT
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    # Comprueba que la base de datos acepte conexiones
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 10s
@@ -18,4 +22,5 @@ services:
       retries: 5
 
 volumes:
+  # Volumen para conservar los datos entre reinicios
   postgres_data:
