@@ -60,6 +60,4 @@ Pruebas (con PostgreSQL activo): `.\mvnw.cmd test` en Windows o `./mvnw test` en
 
 ## Documentación
 
-- [Repaso del proyecto](docs/repaso.md): conceptos explicados de forma simple, con preguntas para practicar.
-- [Guía paso a paso](docs/guia.md): instalar, ejecutar, usar y resolver problemas comunes.
-- [Guía de colaboración](CONTRIBUTING.md) · [Convenciones de commits](docs/COMMITS.md) · [Historial de cambios](CHANGELOG.md)
+[Guía de colaboración](CONTRIBUTING.md) · [Convenciones de commits](docs/COMMITS.md) · [Historial de cambios](CHANGELOG.md)
