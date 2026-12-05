@@ -8,5 +8,7 @@ Inicio de la migración del trabajo previo basado en `json-server` (`actividadJs
 
 ### Cambios incluidos
 
-- **Adaptación documental inicial:** Se ajustaron `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/COMMITS.md` y `docs/TESTING.md` al alcance del proyecto `api-springboot` (capas `controller`/`repository`/`model`, entidades `programas` y `aprendices`, endpoints `/health` y `/api/*`, búsqueda con `@Query`, Docker + `.env` y criterios de verificación).
+- **Adaptación documental inicial:** Se ajustaron `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md` y `docs/COMMITS.md` al alcance del proyecto `api-springboot` (capas `controller`/`repository`/`model`, entidades `programas` y `aprendices`, endpoints `/health` y `/api/*`, búsqueda con `@Query`, Docker + `.env`).
+- **Base Docker y entorno (Paso 1):** Se agregaron `.gitignore`, `.env.example` y `docker-compose.yml` con PostgreSQL 16 y volumen persistente `postgres_data`.
+- **Esqueleto Spring Boot y Health Check (Paso 2):** Se creó `backend/` con Maven Wrapper, conexión JPA a PostgreSQL desde `.env`, configuración CORS y `HealthController` (`GET /health`).
 - **Limpieza de evidencias previas:** Se retiraron las capturas heredadas del prototipo anterior con `json-server` para registrar evidencias propias del nuevo backend con PostgreSQL una vez implementado.

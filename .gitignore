@@ -1,0 +1,24 @@
+# Variables de entorno locales
+.env
+.env.*
+!.env.example
+
+# Dependencias y artefactos de compilación
+node_modules/
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Archivos temporales de IDEs y sistema operativo
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+*.swp
+*.swo
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
