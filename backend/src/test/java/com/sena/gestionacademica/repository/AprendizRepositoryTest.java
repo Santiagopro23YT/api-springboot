@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
-// Pruebas del repositorio de aprendices sobre PostgreSQL
+// - Modulo pruebas: repositorio de aprendices
 @SpringBootTest
 @Transactional
 class AprendizRepositoryTest {
@@ -20,7 +20,6 @@ class AprendizRepositoryTest {
 	@Autowired
 	private AprendizRepository aprendizRepository;
 
-	// Verifica las consultas de documento y correo unicos
 	@Test
 	void validarExistenciaDeDocumentoYCorreo() {
 		Aprendiz guardado = aprendizRepository.saveAndFlush(crearAprendiz(
@@ -39,7 +38,6 @@ class AprendizRepositoryTest {
 		assertTrue(aprendizRepository.existsByCorreoIgnoreCaseAndIdNot("LAURA.MENDOZA@EXAMPLE.COM", guardado.getId() + 999));
 	}
 
-	// Verifica la busqueda por nombre, apellido, nombre completo, documento y sin tildes
 	@Test
 	void buscarPorTextoEncuentraPorNombreApellidoNombreCompletoYDocumento() {
 		aprendizRepository.saveAndFlush(crearAprendiz(
@@ -81,7 +79,6 @@ class AprendizRepositoryTest {
 		assertTrue(aprendizRepository.buscarPorTexto("texto_sin_coincidencias").isEmpty());
 	}
 
-	// Crea un aprendiz de prueba con datos ficticios
 	private static Aprendiz crearAprendiz(String documento, String nombres, String apellidos, String correo) {
 		Aprendiz aprendiz = new Aprendiz();
 		aprendiz.setDocumento(documento);

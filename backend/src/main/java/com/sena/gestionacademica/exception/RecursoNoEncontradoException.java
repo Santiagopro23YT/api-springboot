@@ -1,6 +1,6 @@
 package com.sena.gestionacademica.exception;
 
-// Modulo exception: error para registros que no existen (HTTP 404)
+// - Modulo exception: recurso no encontrado
 public class RecursoNoEncontradoException extends RuntimeException {
 
 	public RecursoNoEncontradoException(String mensaje) {

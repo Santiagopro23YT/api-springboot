@@ -1,6 +1,6 @@
 package com.sena.gestionacademica.exception;
 
-// Modulo exception: error para datos duplicados (HTTP 409)
+// - Modulo exception: conflicto de datos
 public class ConflictoDatosException extends RuntimeException {
 
 	public ConflictoDatosException(String mensaje) {
