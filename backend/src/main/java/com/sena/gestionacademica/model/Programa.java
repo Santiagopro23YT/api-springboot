@@ -14,17 +14,17 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/**
- * Representa un programa de formación persistido en la tabla {@code programas}.
- */
+// Modulo model: entidad Programa mapeada a la tabla programas
 @Entity
 @Table(name = "programas")
 public class Programa {
 
+	// Identificador autogenerado
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
+	// Nombre y codigo unico del programa
 	@NotBlank(message = "El nombre del programa es obligatorio.")
 	@Size(min = 3, max = 120, message = "El nombre debe tener entre 3 y 120 caracteres.")
 	@Column(nullable = false, length = 120)
@@ -39,6 +39,7 @@ public class Programa {
 	@Column(nullable = false, unique = true, length = 20)
 	private String codigo;
 
+	// Nivel, duracion en meses y estado (Activo por defecto)
 	@NotBlank(message = "El nivel es obligatorio.")
 	@Pattern(
 			regexp = "^(?i)(Técnico|Tecnólogo|Operario|Curso Corto)$",
@@ -58,6 +59,7 @@ public class Programa {
 	@Column(nullable = false, length = 20)
 	private String estado = "Activo";
 
+	// Limpia espacios y normaliza codigo y estado antes de guardar
 	@PrePersist
 	@PreUpdate
 	void normalizarDatos() {
@@ -71,6 +73,7 @@ public class Programa {
 		}
 	}
 
+	// Getters y setters
 	public Long getId() {
 		return id;
 	}

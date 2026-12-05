@@ -26,13 +26,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Expone el CRUD REST de aprendices en {@code /api/aprendices} y la búsqueda personalizada.
- */
+// Modulo controller: CRUD REST de aprendices en /api/aprendices (RF2)
+// y busqueda personalizada en /api/aprendices/buscar (RF4)
 @RestController
 @RequestMapping("/api/aprendices")
 public class AprendizController {
 
+	// Dependencias: repositorio de aprendices y validador
 	private final AprendizRepository aprendizRepository;
 	private final Validator validator;
 
@@ -41,11 +41,16 @@ public class AprendizController {
 		this.validator = validator;
 	}
 
+	// Seccion: consultas
+
+	// GET /api/aprendices: lista los aprendices ordenados por id
 	@GetMapping
 	public List<Aprendiz> listar() {
 		return aprendizRepository.findAllByOrderByIdAsc();
 	}
 
+	// GET /api/aprendices/buscar: busca por nombre, apellido o documento
+	// Si el texto llega vacio devuelve la lista completa
 	@GetMapping("/buscar")
 	public List<Aprendiz> buscar(@RequestParam(required = false) String texto) {
 		if (texto == null || texto.isBlank()) {
@@ -54,11 +59,15 @@ public class AprendizController {
 		return aprendizRepository.buscarPorTexto(texto.trim());
 	}
 
+	// GET /api/aprendices/{id}: consulta un aprendiz o responde 404
 	@GetMapping("/{id}")
 	public Aprendiz obtener(@PathVariable Long id) {
 		return buscarExistente(id);
 	}
 
+	// Seccion: escritura
+
+	// POST /api/aprendices: crea un aprendiz y responde 201
 	@PostMapping
 	public ResponseEntity<Aprendiz> crear(@Valid @RequestBody Aprendiz aprendiz) {
 		aprendiz.setId(null);
@@ -66,6 +75,7 @@ public class AprendizController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(aprendizRepository.save(aprendiz));
 	}
 
+	// PUT /api/aprendices/{id}: reemplaza los datos de un aprendiz
 	@PutMapping("/{id}")
 	public Aprendiz actualizar(@PathVariable Long id, @Valid @RequestBody Aprendiz aprendiz) {
 		buscarExistente(id);
@@ -74,6 +84,7 @@ public class AprendizController {
 		return aprendizRepository.save(aprendiz);
 	}
 
+	// PATCH /api/aprendices/{id}: cambia solo los campos enviados
 	@PatchMapping("/{id}")
 	public Aprendiz actualizarParcial(@PathVariable Long id, @RequestBody Map<String, Object> cambios) {
 		Aprendiz aprendiz = buscarExistente(id);
@@ -83,6 +94,7 @@ public class AprendizController {
 		return aprendizRepository.save(aprendiz);
 	}
 
+	// DELETE /api/aprendices/{id}: elimina el aprendiz y lo devuelve
 	@DeleteMapping("/{id}")
 	public Aprendiz eliminar(@PathVariable Long id) {
 		Aprendiz aprendiz = buscarExistente(id);
@@ -90,12 +102,16 @@ public class AprendizController {
 		return aprendiz;
 	}
 
+	// Seccion: metodos de apoyo
+
+	// Busca el aprendiz o lanza error 404
 	private Aprendiz buscarExistente(Long id) {
 		return aprendizRepository.findById(id)
 				.orElseThrow(() -> new RecursoNoEncontradoException(
 						"No se encontró el aprendiz con id " + id + "."));
 	}
 
+	// Lanza error 409 si el documento o el correo ya existen en otro aprendiz
 	private void validarDatosUnicos(Aprendiz aprendiz, Long idActual) {
 		String documento = aprendiz.getDocumento() == null ? "" : aprendiz.getDocumento().trim();
 		String correo = aprendiz.getCorreo() == null ? "" : aprendiz.getCorreo().trim();
@@ -115,6 +131,7 @@ public class AprendizController {
 		}
 	}
 
+	// Revisa las validaciones del modelo y lanza error 400 si fallan
 	private void validar(Aprendiz aprendiz) {
 		Set<ConstraintViolation<Aprendiz>> errores = validator.validate(aprendiz);
 		if (!errores.isEmpty()) {
@@ -122,6 +139,7 @@ public class AprendizController {
 		}
 	}
 
+	// Aplica al aprendiz un campo recibido en PATCH
 	private static void aplicarCambio(Aprendiz aprendiz, String campo, Object valor) {
 		switch (campo) {
 			case "id" -> { }
@@ -137,10 +155,12 @@ public class AprendizController {
 		}
 	}
 
+	// Convierte el valor recibido a texto
 	private static String texto(Object valor) {
 		return valor == null ? null : String.valueOf(valor);
 	}
 
+	// Convierte el valor recibido a fecha con formato AAAA-MM-DD
 	private static LocalDate fecha(Object valor) {
 		if (valor == null || valor.toString().isBlank()) {
 			return null;
